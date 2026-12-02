@@ -30,9 +30,11 @@ generate, test and back them up:
 | Noice Translations-P | noicetranslations.com | genre, status, author, artist, year, adult, order | yes |
 | Novel Updates-P | novelupdates.com | the official plugin's (sort, order, language, type, genres, reading lists, status) | – |
 | Novellunar-P | novellunar.com | sort (ranking, latest) | – |
+| NovelScroll-P | novelscroll.com | none: the site lists every novel on one page | – (premium chapters are on Patreon, not listed) |
 | Primodial Translation-P | primodialtranslation.com | genre, type, status, order | – (paid chapters are not listed) |
 | TapToTale-P | taptotale.com | sort (chapters, title, newest); the site has no genres or tags | – |
 | The Sun Is Cold-P | thesuniscold.translatednovels.com | sort (title); four novels, no genre or status data | – |
+| WeebsRead-P | www.weebsread.com | show: all, featured, translation completed, translation dropped | – |
 
 Genesis Studio, Penguin Squad and WuxiaWorld.site were removed on 2026-12-02:
 the official LNReader repository has plugins for them; use those.
@@ -90,6 +92,17 @@ Sites that need more than a plain request:
 - **Novellunar** is behind a Cloudflare check; pass it once in WebView.
 - **Curspe** premium chapters are listed with a 🔒 and say so when opened;
   unlock them on curspe.com (signed in through WebView), then reload.
+- **NovelScroll** runs a "Checking your browser..." test on every visitor that
+  calls itself a browser, and serves its pages to other programs. So
+  NovelScroll-P tells the site its own name (`NovelScroll-P/<version>`, with a
+  link to this repository) instead of the app's browser name; it passes no
+  test. If the site ever shows its check to the plugin too, the plugin says so;
+  WebView (globe icon) still opens the site.
+
+In Nekori, a list of 20 or more novels that is complete on one page
+(NovelScroll, WeebsRead, some search results) ends with a "No results found"
+bar: Nekori asks for a second page and the plugin has none. The list above it
+is complete.
 
 Bright Novels can optionally route through a proxy you run
 ([tools/cf-worker.js](tools/cf-worker.js)); set it in the plugin's settings if

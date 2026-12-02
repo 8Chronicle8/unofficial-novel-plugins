@@ -12,13 +12,14 @@ JavaScript run by the app, so each file is self-contained; code shared between
 them is either emitted by the generator (`COMMON_HEAD`, the engine templates)
 or synced by `tools/private_common.py`.
 
-## Plugins (12)
+## Plugins (14)
 Template plugins, re-emitted with `lnrepo.py regen <id>`:
 noicetranslationsp (`madara`); dobytranslations, primodialtranslation
 (`lightnovelwp`). Edit the template, not the output.
 
 Hand-written: thesuniscold (`wpblog`, since adapted), taptotale (`universal`),
-novellunar, noveldexp, botitranslation, brightnovels, fenrirealm, curspe.
+novellunar, noveldexp, botitranslation, brightnovels, fenrirealm, curspe,
+novelscroll, weebsread.
 
 **Ids:** an app holds one plugin per id, so an id must differ from every
 official plugin's (`check_manifest.py --official`, run by `check.sh` against
@@ -57,6 +58,12 @@ Made from the official plugin: novelupdatesp, by `tools/make_novelupdates.js`
   site's own `/series/` form with `lnrepo.py filters <id>`.
 - **A failure says why.** A Cloudflare page, a captcha requirement or an HTTP
   error is raised with a message for the user, never returned as an empty list.
+- **One-page lists in Nekori.** Nekori 0.1.3 (`JsSource.parseMangasPage`)
+  assumes a next page when a plugin returns 20 or more novels, and shows "No
+  results found" (`NoResultsException`) when that page is empty. A plugin can
+  only say "no next page" by returning `{ novels, hasNextPage }`, which
+  LNReader does not accept, so plugins keep returning arrays and the bar shows
+  at the end of complete one-page lists.
 
 ## Site notes
 
@@ -193,6 +200,51 @@ Novel page: `h1.wn-title`, `.wn-cover img`, `.wn-synopsis`, `.wn-meta-row`,
 with dates like "Mar 7, 2026" (parsed by hand: `Date.parse` shifts them a day
 in time zones west of UTC). Chapter text `.chapter-content`; a premium chapter
 shows `.locked-chapter-overlay` and is refused with a message.
+
+### novelscroll.com
+WordPress (GeneratePress) on WordPress.com hosting (read 2026-12-02). Every
+client whose User-Agent names a browser gets HTTP 403 with a "Checking your
+browser..." page that needs JavaScript; other clients get the pages. So the
+plugin sends its own User-Agent (`NovelScroll-P/<version> (...; +<repo>)`);
+both apps merge plugin headers over their defaults (`{...defaults,
+...init.headers}` in `@libs/fetch`), and Nekori's `UserAgentInterceptor` keeps
+a non-empty one. Checked in both apps on the emulator. The uploads answer
+the app's image loader (a browser User-Agent) with the check page too, so
+covers and chapter images go through Jetpack's CDN
+(`i0.wp.com/novelscroll.com/wp-content/uploads/...`), which serves them.
+Catalogue: `/genre/all/`, every novel on one page (`div.manga-item`, links
+`/manga/<slug>/`, which redirect to the novel page). Latest: the homepage's
+`.ns-lr .ns-li` "Latest Releases"; titles there may add a short form,
+"(MHIPBLN)", and a novel can be missing from the catalogue (seen: the newest
+one; its `/manga/<slug>/` was 404), so it is listed by its own page's slug.
+The site's search lists chapter posts, so search filters the catalogue.
+Novel page: `.ns-hd` (`.ns-hd-t` title, `.ns-bd` status, `.ns-cv` background
+cover), `.ns-sum` synopsis (it also holds an old list of chapter links and an
+ad script), `.auto-toc` every chapter in reading order with a dd-mm-yyyy date,
+`.nsp-toc` a Patreon link for premium chapters (not listed). Chapter text:
+`div.entry-content`, keeping text blocks only (ads, navigation, library bar
+and recommendations are divs).
+
+### www.weebsread.com
+Blogger. Labels carry the structure (read 2026-12-02): `novel` marks a
+novel's page, `chapter` a chapter; each novel has one label of its own shared
+with its chapters; `featured`, `completed` and `dropped` mark novels. Lists
+come from the JSON feeds, at most 150 entries per request, paged by
+`start-index`: `/feeds/posts/summary/-/novel`,
+`/feeds/posts/summary/-/chapter/<label>`; one novel's details (cover, author,
+genres, status, synopsis) are in its post, `/feeds/posts/default/<post id>`.
+Chapter text: the post page's `#chapterContent`, lines split by `<br>` with
+zero-width spaces on blank lines. Posting order is not reading order: batch
+uploads posted chapters 11-20 before 1-10 (6 of 21 novels out of order), so
+chapters are sorted by their number and a chapter without one stays after
+the numbered chapter posted before it. Latest orders novels by their newest
+chapter in the chapter feed.
+
+### shiningnoveltranslations.com (no plugin yet)
+WordPress.com. Asked for on 2026-12-02. After a first look at a few pages it
+answered HTTP 429 (Too Many Requests) to this machine for over 45 minutes, so
+its novel, chapter and paid-chapter pages are not read yet. Keep requests few
+and slow when building it.
 
 ### novelupdates.com
 Every endpoint (series pages, series-finder, `extnu/<id>/` chapter

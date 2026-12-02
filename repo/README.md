@@ -50,9 +50,11 @@ filters/
 | Noice Translations-P | noicetranslations.com | Madara |
 | Novel Updates-P | novelupdates.com | the official LNReader plugin, with clearer Cloudflare messages |
 | Novellunar-P | novellunar.com | Next.js App Router RSC |
+| NovelScroll-P | novelscroll.com | WordPress (GeneratePress), HTML |
 | Primodial Translation-P | primodialtranslation.com | LightNovelWP |
 | TapToTale-P | taptotale.com | WordPress (category=novel) |
 | The Sun Is Cold-P | thesuniscold.translatednovels.com | WordPress REST |
+| WeebsRead-P | www.weebsread.com | Blogger JSON feeds |
 
 Paid/subscriber chapters are shown with a 🔒 and cannot be read without
 unlocking them on the site. Setup notes for Fenrir Realm and Novel Updates are

@@ -60,6 +60,7 @@ fi
 step "fenrir reader (browser)" sh -c "cd test && node fenrir_reader_test.js ../repo/src/plugins/english/fenrirealm.js ../repo/static/fenrirealm/reader.js"
 step "novelupdates fork = upstream + edits" node tools/make_novelupdates.js build --check
 step "novelupdates offline" sh -c "cd test && node novelupdates_test.js ../repo/src/plugins/english/novelupdatesp.js ../tools/upstream/novelupdates.js"
+step "novelscroll + weebsread offline" sh -c "cd test && node sites_test.js ../repo/src/plugins/english/novelscroll.js ../repo/src/plugins/english/weebsread.js"
 for m in lnreader anikku mihon; do
   if [ -d "$MIRROR_DATA/$m" ]; then
     step "mirror $m verifies" python3 -I mirrors/mirror.py verify "$m" --dir "$MIRROR_DATA/$m" --log "logs/check-mirror-$m-verify-run.log"

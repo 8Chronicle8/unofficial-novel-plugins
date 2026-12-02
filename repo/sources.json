@@ -91,6 +91,22 @@
       "engine": "bespoke-wordpress-html"
     },
     {
+      "id": "novelscroll",
+      "name": "NovelScroll-P",
+      "site": "https://novelscroll.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "bespoke-wordpress-html"
+    },
+    {
+      "id": "weebsread",
+      "name": "WeebsRead-P",
+      "site": "https://www.weebsread.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "bespoke-blogger-feed"
+    },
+    {
       "id": "novelupdatesp",
       "name": "Novel Updates-P",
       "site": "https://www.novelupdates.com/",

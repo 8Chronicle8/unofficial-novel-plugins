@@ -1,5 +1,32 @@
 # Changes
 
+## 2026-12-02 (evening) — NovelScroll-P and WeebsRead-P
+
+- **NovelScroll-P 1.0.0** (novelscroll.com): browse (the whole catalogue, one
+  page), latest (the homepage's latest releases), search (titles), novel
+  details, every chapter with its date, chapter text. The site tests every
+  visitor that calls itself a browser with a "Checking your browser..." page
+  and serves its pages to other programs, so the plugin names itself in its
+  User-Agent; it passes no test. Covers and chapter images load through the
+  site's image CDN, which the app's image loader can reach.
+- **WeebsRead-P 1.0.0** (www.weebsread.com): browse with a filter for the
+  blog's own labels (featured, translation completed, translation dropped),
+  latest (by newest chapter), search (titles), novel details, chapters,
+  chapter text, from Blogger's JSON feeds. Chapters are in number order:
+  the blog's posting order is not reading order for 6 of its 21 novels.
+- Tests: `test/sites_test.js`, 15 offline cases, in `check.sh`. Ten
+  behaviours were each broken on purpose once and a case failed every time
+  (the User-Agent and its version, CDN covers, short-form titles, novels
+  missing from the catalogue, chapter de-duplication in both plugins, feed
+  paging and its cap, zero-width cleanup). The chapter-order case failed on
+  the first version (posting order) before the fix. Live: both pass `check.sh --live`; every WeebsRead novel parses.
+  On the emulator: both browse, open novels and give chapter text in
+  Nekori 0.1.3 (downloaded chapters, 7,539 and 7,582 characters; the emulator's
+  WebView 113 is too old for Nekori's reader) and LNReader 2.1.4 (read in the
+  reader).
+- **Not built yet: Shining Novel Translations.** It answered HTTP 429 (Too
+  Many Requests) to this machine for over 45 minutes; see DEVELOPMENT.md.
+
 ## 2026-12-02 (later) — Novel Updates-P 1.0.1; Fenrir needs Nekori's default network setting
 
 - **Novel Updates-P 1.0.1.** On the owner's phone 1.0.0 told them to pass the

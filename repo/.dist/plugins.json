@@ -101,6 +101,24 @@
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/curspe.png"
   },
   {
+    "id": "novelscroll",
+    "name": "NovelScroll-P",
+    "site": "https://novelscroll.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/novelscroll.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/novelscroll.png"
+  },
+  {
+    "id": "weebsread",
+    "name": "WeebsRead-P",
+    "site": "https://www.weebsread.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/weebsread.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/weebsread.png"
+  },
+  {
     "id": "novelupdatesp",
     "name": "Novel Updates-P",
     "site": "https://www.novelupdates.com/",
