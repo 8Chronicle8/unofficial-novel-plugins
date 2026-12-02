@@ -105,7 +105,7 @@
     "name": "Novel Updates-P",
     "site": "https://www.novelupdates.com/",
     "lang": "English",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/novelupdatesp.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/novelupdatesp.png",
     "customCSS": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/static/novelupdatesp/reader.css"

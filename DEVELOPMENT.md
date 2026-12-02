@@ -108,10 +108,13 @@ device and takes the text it displays:
   Nekori does not mark the chapter read on a loading note.
 - Locked chapters are known from the stored chapter list (refreshed when a
   chapter is missing or looks locked) and refused with the price.
-- Not provable from here: the site's check inside Nekori's WebView. In
-  "Application network interceptor" mode Nekori fetches the frame's GET
-  requests through OkHttp; if the check fails there, "Network request handling"
-  → Chromium loads them in the WebView itself. Downloads store the placeholder.
+- On a phone (owner, 2026-12-02) Fenrir chapters load in Nekori, but only
+  with "Network request handling" set to "Load HTTP and HTTPS resources
+  directly in WebView": with the default "Application network interceptor"
+  (Nekori fetches the frame's GET requests through OkHttp) the app crashed
+  several times before chapters loaded. No crash log was taken, so the cause
+  inside Nekori is unknown; the README makes the setting a requirement.
+  Downloads store the placeholder.
 
 `test/fenrir_reader_test.js` runs both routes in Chromium against a local
 stand-in (text after a delay, never, a click-to-pass check, top-navigation and
@@ -200,12 +203,35 @@ deletes `cf_clearance`, tries the check in a hidden WebView for up to 30 s,
 and when the check wants a person throws an IOException, which the plugin sees
 as `TypeError: Network request failed`. The official plugin passes that on
 bare (what the person saw). The WebView screen sends the same User-Agent as
-plugin requests and shares the cookie jar, so a check passed there is honoured
-for plugin requests. Novel Updates-P is the official plugin (MIT; converted
+plugin requests (Nekori 0.1.3: a fixed Chrome/149 string; LNReader 2.1.4's
+default has the same form with Chrome/141) and shares the cookie jar.
+
+Found 2026-12-02:
+- Owner's phone: Novel Updates-P 1.0.0 failed in Nekori with "Network request
+  failed" while the official plugin worked in LNReader on the same phone, and
+  Nekori's WebView showed Novel Updates with no check. So "a check passed in
+  WebView is honoured for plugin requests", which this file said before, is
+  not shown for Nekori. Likely, not proven: LNReader holds a pass its WebView
+  earned earlier; Nekori's WebView is not challenged, so it never gets one,
+  while Nekori's OkHttp requests are.
+- Emulator (`organizer-test`, Android 14, WebView 113, this machine's
+  connection): LNReader 2.1.4 with the official plugin showed "No results
+  found" and its WebView a Turnstile box (left unticked); Nekori 0.1.3 with
+  Novel Updates-P 1.0.1 from a local copy of the repo ended after 19 s with
+  "Cloudflare pass no before, no after; signed in no". Nekori's log shows its
+  hidden WebView loading the Turnstile. Nekori 0.1.3 is still installed there.
+
+Novel Updates-P is the official plugin (MIT; converted
 with types removed into `tools/upstream/novelupdates.js`) plus the edits listed
-in `tools/make_novelupdates.js`: every request goes through a wrapper that
-turns a request without an answer into a message naming the site and the
-steps; the Cloudflare page message (LNReader) gets the same steps; a check
+in `tools/make_novelupdates.js`. Every request goes through a wrapper. In
+Nekori (where `@nekori/cookie` exists) it reads the names of Nekori's cookies
+for novelupdates.com before each request and again after a failure (values
+are never read out), and a request without an answer becomes a message saying
+whether Nekori held a pass, whether it was gone after (Nekori deletes it when
+Cloudflare challenges a request anyway), whether a sign-in cookie was there,
+and how long the failure took. In LNReader, where Cloudflare hands back its
+page instead, a request without an answer is a connection failure and is
+called that. The Cloudflare page message (LNReader) names the steps; a check
 page on a translator site names that site. To take a newer official version:
 rerun the `upstream` step (needs the `typescript` package and an
 lnreader-plugins checkout), then `build`; an edit that no longer matches is

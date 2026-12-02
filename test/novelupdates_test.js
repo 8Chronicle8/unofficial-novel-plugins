@@ -5,9 +5,13 @@
 // novelupdates.com answers every script with a Cloudflare check, so nothing
 // here goes to the network: fetchApi is a stand-in that serves pages in the
 // shapes the official plugin reads, and can fail the way each app fails:
-//   nu-down  a novelupdates.com request ends with no answer (Nekori, when its
-//            hidden WebView cannot pass the check: "Network request failed")
+//   nu-down  a novelupdates.com request ends with no answer ("Network request
+//            failed": in Nekori a Cloudflare check its hidden WebView could
+//            not pass, or a dropped connection; in LNReader only the latter)
 //   nu-403   novelupdates.com answers with its check page (LNReader)
+// A jar stands in for Nekori's cookie store (@nekori/cookie); without one the
+// plugin runs as in LNReader. With removeOnFail the jar acts like Nekori's
+// Cloudflare handler, which deletes cf_clearance when it sees a challenge.
 // With working pages both plugins must return the same results; when
 // requests fail, Novel Updates-P must say what happened and what to do.
 const fs = require('fs');
@@ -56,12 +60,15 @@ const FORWARD = {
   1003: 'https://lockedtl.com/c/3/',
 };
 
-function makeFetch(mode, log) {
+function makeFetch(mode, log, jar) {
   return async (url, init) => {
     url = String(url);
     log.push((init && init.method) || 'GET', url);
     const isNU = url.startsWith(NU);
-    if (isNU && mode === 'nu-down') throw new TypeError('Network request failed');
+    if (isNU && mode === 'nu-down') {
+      if (jar && jar.removeOnFail) delete jar.cookies.cf_clearance;
+      throw new TypeError('Network request failed');
+    }
     if (isNU && mode === 'nu-403') return answer(url, 403, pages.challenge);
     let final = url;
     const ext = url.match(/\/extnu\/(\d+)\/$/);
@@ -89,15 +96,31 @@ function answer(url, status, body) {
   return r;
 }
 
-function load(file, mode) {
+// A cookie value no message or log line may contain.
+const SECRET = 'SECRET-COOKIE-VALUE';
+function makeJar(names, opts = {}) {
+  const cookies = {};
+  for (const n of names) cookies[n] = { name: n, value: SECRET };
+  return Object.assign({ cookies, asked: [] }, opts);
+}
+function load(file, mode, jar) {
   const log = [];
   const warnings = [];
   const libs = {
     cheerio,
-    '@libs/fetch': { fetchApi: makeFetch(mode, log) },
+    '@libs/fetch': { fetchApi: makeFetch(mode, log, jar) },
     '@libs/filterInputs': { FilterTypes: { Picker: 'Picker', CheckboxGroup: 'Checkbox', Switch: 'Switch',
       ExcludableCheckboxGroup: 'XCheckbox', TextInput: 'Text' } },
   };
+  if (jar) {
+    libs['@nekori/cookie'] = {
+      get: async url => {
+        jar.asked.push(url);
+        if (jar.unreadable) throw new Error('cookie store unavailable');
+        return Object.assign({}, jar.cookies);
+      },
+    };
+  }
   const exp = {};
   const console_ = Object.assign({}, console, { warn: m => warnings.push(m) });
   new Function('require', 'exports', 'module', 'console', fs.readFileSync(file, 'utf8'))(
@@ -146,8 +169,8 @@ async function main() {
     });
   }
 
-  const blocked = async (mode, call, pattern, extra) => {
-    const fork = load(forkFile, mode);
+  const blocked = async (mode, call, pattern, extra, jar) => {
+    const fork = load(forkFile, mode, jar);
     let err = null;
     try { await call(fork.plugin); } catch (e) { err = e; }
     assert(err, 'no error');
@@ -157,26 +180,80 @@ async function main() {
   };
   const steps = /globe icon/;
 
-  await test('Nekori: a novel refresh that ends without an answer names the Cloudflare check and the steps', async () => {
-    await blocked('nu-down', calls.novel, /Novel Updates stopped the app at its Cloudflare check \(Network request failed\)/, (e, fork) => {
-      assert.match(e.message, steps);
-      assert.match(e.message, /Signing in to Novel Updates/);
+  const noSecret = (e, fork) => {
+    assert(!e.message.includes(SECRET), 'a cookie value is in the message');
+    assert(!fork.warnings.some(w => w.includes(SECRET)), 'a cookie value is in the log');
+  };
+  const noAnswer = /^Novel Updates did not answer the app \(Network request failed, after \d+ s\)/;
+
+  await test('Nekori, no pass held: says so, gives the WebView step, shows the cookies seen', async () => {
+    const jar = makeJar(['wordpress_logged_in_abc', '__cf_bm']);
+    await blocked('nu-down', calls.novel, noAnswer, (e, fork) => {
+      assert.match(e.message, /Nekori held no Cloudflare pass for Novel Updates before this request/);
+      assert.match(e.message, /Open this novel \(or Novel Updates' browse screen\) in WebView with the globe icon/);
+      assert.match(e.message, /If the page opens with no check, Nekori gets no pass that way\./);
+      assert.match(e.message, /\[Nekori cookies for Novel Updates: Cloudflare pass no before, no after; signed in yes\.\]$/);
       assert(e.cause instanceof TypeError, 'original error not kept as cause');
-      assert(fork.warnings.some(w => /www\.novelupdates\.com ended without an answer/.test(w)), 'not logged');
-    });
+      assert(fork.warnings.some(w => /www\.novelupdates\.com ended without an answer after \d+ s: Network request failed \(cf_clearance false->false, signed in true\)/.test(w)),
+        'not logged: ' + fork.warnings.join(' | '));
+      noSecret(e, fork);
+      assert(jar.asked.length === 2 && jar.asked.every(u => u === NU), 'cookies read for: ' + jar.asked.join(', '));
+    }, jar);
     // The official plugin passes the bare failure on: this is what the person saw.
     let up = null;
     try { await calls.novel(load(upstreamFile, 'nu-down').plugin); } catch (e) { up = e; }
     assert.strictEqual(up && up.message, 'Network request failed');
   });
+  await test('Nekori, pass removed by its Cloudflare handler: says Cloudflare did not accept the pass', async () => {
+    const jar = makeJar(['cf_clearance'], { removeOnFail: true });
+    await blocked('nu-down', calls.novel, noAnswer, (e, fork) => {
+      assert.match(e.message, /held a Cloudflare pass for Novel Updates before this request and removed it after/);
+      assert.match(e.message, /Cloudflare did not accept the pass from Nekori's request\./);
+      assert.match(e.message, /Cloudflare pass yes before, no after; signed in no\.\]$/);
+      noSecret(e, fork);
+    }, jar);
+  });
+  await test('Nekori, pass still there after the failure: blames the connection, not Cloudflare', async () => {
+    await blocked('nu-down', calls.novel, noAnswer, e => {
+      assert.match(e.message, /was still there after the failure, so this was most likely the connection/);
+      assert(!/did not accept|held no Cloudflare pass/.test(e.message), e.message);
+      assert.match(e.message, /Cloudflare pass yes before, yes after/);
+    }, makeJar(['cf_clearance']));
+  });
+  await test('Nekori, cookie store unreadable: still the WebView step, the read failure logged', async () => {
+    await blocked('nu-down', calls.novel, noAnswer, (e, fork) => {
+      assert.match(e.message, /Open this novel .* in WebView with the globe icon, pass the check if one appears/);
+      assert(!/\[Nekori cookies/.test(e.message), e.message);
+      assert(fork.warnings.some(w => /could not read Nekori's cookies: cookie store unavailable/.test(w)), fork.warnings.join(' | '));
+    }, makeJar([], { unreadable: true }));
+  });
   await test('Nekori: browse and search that end without an answer say the same', async () => {
-    await blocked('nu-down', calls.popular, /Cloudflare check \(Network request failed\)/);
-    await blocked('nu-down', calls.search, /Cloudflare check \(Network request failed\)/);
+    await blocked('nu-down', calls.popular, noAnswer, e => assert.match(e.message, /held no Cloudflare pass/), makeJar([]));
+    await blocked('nu-down', calls.search, noAnswer, e => assert.match(e.message, /held no Cloudflare pass/), makeJar([]));
   });
   await test('Nekori: a chapter that ends without an answer points at the chapter in WebView', async () => {
-    await blocked('nu-down', calls.chapterWordPress,
-      /Novel Updates, or the translator site it sends this chapter to, stopped the app at a check \(Network request failed\)/,
-      e => assert.match(e.message, /Open this chapter in WebView/));
+    await blocked('nu-down', calls.chapterWordPress, noAnswer, e => {
+      assert.match(e.message, /Open this chapter in WebView with the globe icon/);
+      assert.match(e.message, /then go back and reload the chapter\./);
+    }, makeJar([]));
+  });
+  await test('Nekori: working pages give the official results; cookies read only for Novel Updates', async () => {
+    for (const [name, call] of Object.entries(calls)) {
+      const jar = makeJar(['cf_clearance']);
+      const fork = load(forkFile, 'ok', jar), up = load(upstreamFile, 'ok');
+      assert.deepStrictEqual(await call(fork.plugin), await call(up.plugin), name);
+      assert.deepStrictEqual(fork.log, up.log, name + ': different requests');
+      const nuRequests = fork.log.filter(x => typeof x === 'string' && x.startsWith(NU)).length;
+      assert.strictEqual(jar.asked.length, nuRequests, name + ': cookie reads ' + jar.asked.length + ' for ' + nuRequests + ' requests');
+      assert(jar.asked.every(u => u === NU), name + ': cookies read for ' + jar.asked.join(', '));
+    }
+  });
+  await test('LNReader: a novelupdates.com request without an answer is a connection failure, not Cloudflare', async () => {
+    await blocked('nu-down', calls.novel, /^Could not reach www\.novelupdates\.com \(Network request failed\)/, (e, fork) => {
+      assert(!/Cloudflare/.test(e.message), e.message);
+      assert(fork.warnings.some(w => /ended without an answer after \d+ s: Network request failed$/.test(w)), fork.warnings.join(' | '));
+    });
+    await blocked('nu-down', calls.chapterWordPress, /^Could not reach www\.novelupdates\.com \(Network request failed\)/);
   });
   await test('LNReader: a check page from Novel Updates gives the same steps, with the HTTP status', async () => {
     await blocked('nu-403', calls.novel, /Cloudflare check \(HTTP 403 on this novel\)/, e => {
@@ -194,10 +271,14 @@ async function main() {
   await test('a translator site that does not answer is named, not blamed on Novel Updates', async () => {
     await blocked('tl-down', calls.chapterApi, /Could not reach akutranslations\.com \(Network request failed\)/, e =>
       assert(!/Cloudflare check/.test(e.message), e.message));
+    const jar = makeJar(['cf_clearance']);
+    await blocked('tl-down', calls.chapterApi, /Could not reach akutranslations\.com \(Network request failed\)/, e =>
+      assert(!/Cloudflare|Nekori/.test(e.message), e.message), jar);
+    assert(jar.asked.every(u => u === NU), 'cookies read for ' + jar.asked.join(', '));
   });
 
   const failed = results.filter(r => !r).length;
-  assert(results.length >= 13, 'only ' + results.length + ' cases ran');
+  assert(results.length >= 19, 'only ' + results.length + ' cases ran');
   console.log(`${results.length - failed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }

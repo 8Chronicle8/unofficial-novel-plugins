@@ -51,12 +51,14 @@ Sites that need more than a plain request:
   the site's check in the browser for every chapter. Fenrir Realm-P has that
   page do the reading, in a real WebView on your device, and takes the text it
   shows; nothing is solved or imitated by the plugin.
-  - *Nekori:* chapters open with "Loading this chapter from Fenrir Realm's
-    reader page…" and the text replaces it after a few seconds. Keep **Use
-    plugin custom JavaScript** and **Use plugin custom CSS** on (reader
-    settings; both on by default). If chapters
-    stay on that message, set Settings → Advanced → Novel WebView → **Network
+  - *Nekori:* first set Settings → Advanced → Novel WebView → **Network
     request handling** to "Load HTTP and HTTPS resources directly in WebView".
+    With the default ("Application network interceptor") Nekori crashed
+    several times on a phone before Fenrir chapters loaded (2026-12-02); with
+    the WebView setting they load without crashing. Chapters open with
+    "Loading this chapter from Fenrir Realm's reader page…" and the text
+    replaces it after a few seconds. Keep **Use plugin custom JavaScript** and
+    **Use plugin custom CSS** on (reader settings; both on by default).
     If the page wants a person (a visible check or a sign-in), it is shown in
     the chapter so you can complete it there. A *downloaded* Fenrir chapter
     holds only that note and loads the text when opened online.
@@ -64,12 +66,25 @@ Sites that need more than a plain request:
     `fetchViaWebview` (added to LNReader on 2026-11-16, after 2.1.4); older versions say
     so and you read Fenrir chapters in WebView.
   - Locked (paid) chapters say they are locked; unlock them on the site.
-- **Novel Updates** answers apps with a Cloudflare check. In Nekori that shows
-  up as "Network request failed"; Novel Updates-P says instead what to do:
-  open the novel (or the chapter) in WebView with the globe icon, wait until
-  the Novel Updates page itself shows, tick the box if one appears, then go
-  back and refresh. Signing in to Novel Updates in that WebView may also help. Novel Updates-P is the official plugin with these messages
-  added (MIT, see the file's header); it installs next to the official one.
+- **Novel Updates** challenges apps with Cloudflare. An app gets through only
+  with a Cloudflare pass (the `cf_clearance` cookie) that its own WebView
+  earned by passing the check, and that Cloudflare then accepts on the app's
+  requests.
+  - *LNReader:* open Novel Updates in WebView (globe icon), pass the check,
+    go back and refresh.
+  - *Nekori:* when Cloudflare challenges a request, Nekori deletes its pass
+    and tries the check in a hidden WebView, which cannot tick a box; the
+    official plugin then shows only "Network request failed". Novel Updates-P
+    says instead what Nekori's cookies showed, e.g. `[Nekori cookies for Novel
+    Updates: Cloudflare pass no before, no after; signed in yes.]`, and what
+    can help: if Cloudflare's check appears when you open Novel Updates in
+    WebView, pass it and refresh. If WebView opens Novel Updates with no check
+    and the message still says "Cloudflare pass no", Nekori got no pass that
+    way, and Novel Updates cannot be read in Nekori until Nekori can fetch
+    through its WebView. (2026-12-02, on a phone: Nekori failed while
+    LNReader on the same phone worked.)
+  - Novel Updates-P is the official plugin with these messages added (MIT,
+    see the file's header); it installs next to the official one.
 - **Novellunar** is behind a Cloudflare check; pass it once in WebView.
 - **Curspe** premium chapters are listed with a 🔒 and say so when opened;
   unlock them on curspe.com (signed in through WebView), then reload.

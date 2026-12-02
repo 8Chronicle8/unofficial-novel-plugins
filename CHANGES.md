@@ -1,5 +1,28 @@
 # Changes
 
+## 2026-12-02 (later) — Novel Updates-P 1.0.1; Fenrir needs Nekori's WebView network setting
+
+- **Novel Updates-P 1.0.1.** On the owner's phone 1.0.0 told them to pass the
+  check in WebView, but Nekori's WebView showed no check and the plugin still
+  failed, while LNReader worked. 1.0.0 claimed a Cloudflare check for every
+  request without an answer, which it could not know (Nekori reports a check it
+  could not pass and a dropped connection the same way, and in LNReader such a
+  failure is always the connection). In Nekori it now reads the names of
+  Nekori's cookies for novelupdates.com before the request and after a failure
+  (values never read out) and says what they show: no pass held, a pass held
+  and removed by Nekori (Cloudflare did not accept it), or a pass still there
+  (most likely the connection), with the seconds the failure took and whether a
+  sign-in cookie was there. In LNReader it says it could not reach the site.
+  8 cases fail on 1.0.0 and pass on 1.0.1 (`test/novelupdates_test.js`, now 19
+  cases); checked end to end in Nekori 0.1.3 on an emulator against the live
+  site (Cloudflare challenged; message and log line as specified, no cookie
+  value in the log).
+- **Fenrir Realm in Nekori** needs Settings → Advanced → Novel WebView →
+  Network request handling → "Load HTTP and HTTPS resources directly in
+  WebView": with the default the app crashed several times on the owner's
+  phone before chapters loaded; with it, chapters load. The README now says so
+  up front instead of as a fallback.
+
 ## 2026-12-02 — Nekori: icons, Fenrir 1.2.0, Curspe, Novel Updates; three plugins removed
 
 - **Nekori support.** Nekori refused the repository ("plugin entry 0 is missing

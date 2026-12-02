@@ -23,7 +23,7 @@ const ROOT = path.resolve(__dirname, '..');
 const UPSTREAM_JS = path.join(ROOT, 'tools', 'upstream', 'novelupdates.js');
 const PLUGIN_JS = path.join(ROOT, 'repo', 'src', 'plugins', 'english', 'novelupdatesp.js');
 const PLUGIN_CSS = path.join(ROOT, 'repo', 'static', 'novelupdatesp', 'reader.css');
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 function die(message) { console.error('make_novelupdates: ' + message); process.exit(1); }
 function arg(name, required) {
@@ -108,18 +108,39 @@ ${commented(MIT, ' * ')}
 // require('@libs/fetch') so that every request the plugin makes goes through
 // it, the translator sites' included.
 const GUARD = `// ---------------------------------------------- Novel Updates-P additions
-// A request can end without any answer. In Nekori that is what a Cloudflare
-// check the app cannot pass by itself looks like: its network layer tries the
-// check in a hidden WebView, fails when the check wants a person, and the
-// plugin gets only "Network request failed". LNReader receives the check page
-// instead (handled by assertNotBlocked below). Either way the person can pass
-// the check once in WebView; the app then sends the cookie it leaves with the
-// plugin's requests. These messages say so, and name the site.
+// LNReader hands the plugin Cloudflare's check page (HTTP 403, handled by
+// assertNotBlocked below). Nekori does not: when Cloudflare challenges a
+// request, Nekori deletes its Cloudflare pass for the site (the cf_clearance
+// cookie), tries the check in a hidden WebView, and when that fails the plugin
+// gets only "Network request failed", the same as for a dropped connection.
+// So in Nekori the plugin looks at Nekori's cookies for Novel Updates before
+// the request and again after a failure (cookie names only; values are never
+// read out), and says what they show.
 const realFetchApi = require("@libs/fetch").fetchApi;
 const NU_HOST = /(^|\\.)novelupdates\\.com$/i;
+const nekoriCookies = (() => {
+    // Nekori only. LNReader's require returns nothing for a module it lacks.
+    try {
+        const m = require('@nekori/cookie');
+        return m && typeof m.get === 'function' ? m : null;
+    }
+    catch (e) {
+        return null;
+    }
+})();
 function hostOf(url) {
     const m = /^https?:\\/\\/([^/:?#]+)/i.exec(String(url));
     return m ? m[1].toLowerCase() : String(url);
+}
+async function cookieState(url) {
+    try {
+        const names = Object.keys((await nekoriCookies.get('https://' + hostOf(url) + '/')) || {});
+        return { pass: names.includes('cf_clearance'), signedIn: names.some(n => n.startsWith('wordpress_logged_in')) };
+    }
+    catch (e) {
+        console.warn('[novelupdatesp] could not read Nekori\\'s cookies: ' + ((e && e.message) || e));
+        return null;
+    }
 }
 function novelUpdatesBlocked(detail) {
     return 'Novel Updates stopped the app at its Cloudflare check (' + detail + '). The app cannot pass that ' +
@@ -127,29 +148,72 @@ function novelUpdatesBlocked(detail) {
         'with the globe icon, wait until the Novel Updates page itself shows, and tick the box if one appears. ' +
         'Signing in to Novel Updates there may also help. Then go back and refresh.';
 }
-function chapterBlocked(detail) {
-    return 'Novel Updates, or the translator site it sends this chapter to, stopped the app at a check (' +
-        detail + '). Open this chapter in WebView with the globe icon, wait until the chapter itself shows ' +
-        '(tick the box if one appears), then go back and reload the chapter.';
-}
 function checkPage(url, title) {
     return hostOf(url) + ' showed a check page ("' + title + '") instead of the chapter. Open this chapter in ' +
         'WebView with the globe icon, pass the check there, then go back and reload the chapter.';
 }
-function unreachable(url, err) {
+function noAnswerInNekori(url, detail, d) {
+    const chapter = /\\/extnu\\//.test(String(url));
+    const open = chapter ? 'this chapter' : 'this novel (or Novel Updates\\' browse screen)';
+    const back = chapter ? 'reload the chapter' : 'refresh';
+    const yn = v => (v ? 'yes' : 'no');
+    let text = 'Novel Updates did not answer the app (' + detail + ', after ' + d.seconds + ' s). Nekori reports ' +
+        'a Cloudflare check it could not pass in the background this way, and a dropped connection too. ';
+    if (!d.before) {
+        text += 'Open ' + open + ' in WebView with the globe icon, pass the check if one appears, then go back and ' +
+            back + '.';
+    }
+    else if (!d.before.pass) {
+        text += 'Nekori held no Cloudflare pass for Novel Updates before this request. Open ' + open + ' in WebView ' +
+            'with the globe icon; if Cloudflare\\'s check appears there, pass it, then go back and ' + back + '. If ' +
+            'the page opens with no check, Nekori gets no pass that way.';
+    }
+    else if (d.after && !d.after.pass) {
+        text += 'Nekori held a Cloudflare pass for Novel Updates before this request and removed it after, which ' +
+            'it does when Cloudflare challenges a request even with the pass: Cloudflare did not accept the pass ' +
+            'from Nekori\\'s request.';
+    }
+    else {
+        text += 'Nekori\\'s Cloudflare pass for Novel Updates was still there after the failure, so this was most ' +
+            'likely the connection: check that Novel Updates opens in WebView (globe icon), then ' + back + '.';
+    }
+    if (d.before) {
+        text += ' [Nekori cookies for Novel Updates: Cloudflare pass ' + yn(d.before.pass) +
+            (d.after ? ' before, ' + yn(d.after.pass) + ' after' : '') + '; signed in ' + yn(d.before.signedIn) + '.]';
+    }
+    return text;
+}
+function unreachable(url, err, d) {
     const detail = (err && err.message) || String(err);
     const host = hostOf(url);
-    console.warn('[novelupdatesp] request to ' + host + ' ended without an answer: ' + detail);
-    const message = !NU_HOST.test(host)
-        ? 'Could not reach ' + host + ' (' + detail + '). If the site opens in WebView (globe icon), pass any ' +
-            'check it shows there and reload; if it does not open there either, the site is down.'
-        : /\\/extnu\\//.test(String(url)) ? chapterBlocked(detail) : novelUpdatesBlocked(detail);
+    const seen = d.before ? ' (cf_clearance ' + d.before.pass + (d.after ? '->' + d.after.pass : '') +
+        ', signed in ' + d.before.signedIn + ')' : '';
+    console.warn('[novelupdatesp] request to ' + host + ' ended without an answer after ' + d.seconds + ' s: ' +
+        detail + seen);
+    const message = d.nekori && NU_HOST.test(host)
+        ? noAnswerInNekori(url, detail, d)
+        : 'Could not reach ' + host + ' (' + detail + '). If the site opens in WebView (globe icon), pass any ' +
+            'check it shows there and reload; if it does not open there either, the site is down or your ' +
+            'connection is.';
     return Object.assign(new Error(message), { cause: err });
 }
 // No retry: in Nekori each failed attempt has already waited up to 30 seconds
 // for the hidden check, and a retry cannot pass a check that wants a person.
 const fetch_1 = {
-    fetchApi: (url, init) => realFetchApi(url, init).catch(err => { throw unreachable(url, err); }),
+    fetchApi: async (url, init) => {
+        const nekori = !!nekoriCookies;
+        const watch = nekori && NU_HOST.test(hostOf(url));
+        const before = watch ? await cookieState(url) : null;
+        const started = Date.now();
+        try {
+            return await realFetchApi(url, init);
+        }
+        catch (err) {
+            const after = before ? await cookieState(url) : null;
+            const seconds = Math.round((Date.now() - started) / 1000);
+            throw unreachable(url, err, { nekori, before, after, seconds });
+        }
+    },
 };
 // ------------------------------------------ the official plugin, as edited
 `;

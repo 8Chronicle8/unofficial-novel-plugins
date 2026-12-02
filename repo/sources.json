@@ -94,7 +94,7 @@
       "id": "novelupdatesp",
       "name": "Novel Updates-P",
       "site": "https://www.novelupdates.com/",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lang": "English",
       "engine": "fork-of-official-lnreader-plugin",
       "customCSS": "static/novelupdatesp/reader.css"
