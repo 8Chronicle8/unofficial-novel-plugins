@@ -14,6 +14,15 @@
 //   offsite    the page redirects to another origin
 //   ratelimit  the page says "Too Many Attempts"
 //   story      the chapter's own text says "too many attempts"
+//   ads        the page loads an ad network's tag (four ways); the tag writes
+//              its scripts into window.top, as vdo.ai's and PubFuture's do on
+//              the real page; the page's own script and Cloudflare's checker
+//              must still load
+//   adsnext    the page reloads itself once, then loads the tag 300 ms in (the
+//              live page loads its ads about five seconds in)
+//   human      the page asks the person to confirm they are human (the site's
+//              own unlock-visible-challenge box) and fills the text once they do
+//   verifyfailed  the page says it could not confirm access (unlock-verify-failed)
 // The plugin is loaded with Nekori's modules (placeholder route), with
 // LNReader's fetchViaWebview (backed here by a real browser page), and with
 // neither. The reader page is a minimal Nekori reader: window.nekori, a
@@ -34,7 +43,20 @@ const UUID = { normal: '11111111-1111-4111-8111-111111111111', never: '22222222-
   check: '33333333-3333-4333-8333-333333333333', escape: '44444444-4444-4444-8444-444444444444',
   offsite: '55555555-5555-4555-8555-555555555555', ratelimit: '66666666-6666-4666-8666-666666666666',
   second: '77777777-7777-4777-8777-777777777777', locked: '88888888-8888-4888-8888-888888888888',
-  story: '99999999-9999-4999-8999-999999999999' };
+  story: '99999999-9999-4999-8999-999999999999', ads: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  human: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', adsnext: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', verifyfailed: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' };
+// The site's own unlock boxes, as its reader component renders them (bundle 79.*.js, 2026-12-02).
+const HUMAN_BOX = '<div class="mx-auto my-6 max-w-md rounded-lg border p-6 text-center" data-testid="unlock-visible-challenge">' +
+  '<p class="mb-4 text-sm font-medium">Confirm you\'re human to continue reading</p> ' +
+  '<div class="cap"><button id="cap-pass" type="button">I\'m a human</button></div> ' +
+  '<p class="mt-3 text-xs text-muted-foreground">This keeps the novel free for everyone.</p></div>';
+const FAILED_BOX = '<div class="mx-auto my-6 max-w-md rounded-lg border p-6 text-center" data-testid="unlock-verify-failed">' +
+  '<p class="mb-2 text-sm font-medium">We could not confirm your access.</p> ' +
+  '<p class="mb-4 text-sm">This chapter could not be unlocked. Try again, or reload the page if it keeps happening.</p> ' +
+  '<button type="button" data-testid="unlock-verify-retry">Try again</button> ' +
+  '<p class="mt-3 text-xs text-muted-foreground">Nothing was changed on your account.</p></div>';
+// A second origin plays the ad networks (filled in once its server is up).
+let AD_ORIGIN = null;
 const REAL = ['Rain fell over the capital for the third day in a row, and nobody in the guild hall had dry boots.',
   'Theodore counted the coins twice before he trusted the number, then pushed them across the table.'];
 const DECOY = 'DECOY copied from fenrirealm';
@@ -70,6 +92,27 @@ function readerPage(kind, uuid) {
     ratelimit: `document.body.insertAdjacentHTML('beforeend','<p>Too Many Attempts.</p>');`,
     second: `setTimeout(function(){ ${fill} }, 300);`,
     story: `setTimeout(function(){ ${fill} }, 300);`,
+    // The site's bundle loading an ad tag into its own page: src then insert,
+    // insert then setAttribute, and a parsed fragment. Its own late script
+    // (/site-app.js) fills the text; Cloudflare's checker is loaded too.
+    ads: `window.__fill = function(){ ${fill} };
+      var a = document.createElement('script'); a.src = '${AD_ORIGIN}/tag.js?via=src'; document.head.appendChild(a);
+      var b = document.createElement('script'); document.head.appendChild(b); b.setAttribute('src', '${AD_ORIGIN}/tag.js?via=attr');
+      var d = document.createElement('script'); document.head.appendChild(d); d.src = '${AD_ORIGIN}/tag.js?via=property';
+      document.head.appendChild(document.createRange().createContextualFragment('<script src="${AD_ORIGIN}/tag.js?via=fragment"><\\/script>'));
+      var c = document.createElement('script'); c.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; document.head.appendChild(c);
+      var own = document.createElement('script'); own.src = '/site-app.js'; document.head.appendChild(own);`,
+    adsnext: `window.__fill = function(){ ${fill} };
+      if (!/again/.test(location.search)) location.replace(location.pathname + '?again=1');
+      else setTimeout(function () {
+        var a = document.createElement('script'); a.src = '${AD_ORIGIN}/tag.js?via=reloaded'; document.head.appendChild(a);
+        var own = document.createElement('script'); own.src = '/site-app.js'; document.head.appendChild(own);
+      }, 300);`,
+    human: `setTimeout(function(){
+      document.getElementById('reader-area-${uuid}').innerHTML = ${JSON.stringify(HUMAN_BOX)};
+      document.getElementById('cap-pass').onclick = function(){ ${fill} };
+    }, 200);`,
+    verifyfailed: `setTimeout(function(){ document.getElementById('reader-area-${uuid}').innerHTML = ${JSON.stringify(FAILED_BOX)}; }, 200);`,
   };
   // Every page carries the phrase "Too Many Attempts" inside a script, as the
   // site's bundle does; only text the page shows may count as a rate limit.
@@ -96,11 +139,29 @@ function startServer() {
     const m = url.pathname.match(/^\/series\/test-novel\/([a-z]+)$/);
     if (m && UUID[m[1]]) return send(200, 'text/html', readerPage(m[1], UUID[m[1]]));
     if (url.pathname === '/reader.js') return send(200, 'application/javascript', READER_JS);
+    if (url.pathname === '/site-app.js') return send(200, 'application/javascript', 'setTimeout(function(){ window.__fill(); }, 300);');
     if (url.pathname === '/reader-doc') return send(200, 'text/html', server.readerDoc);
     if (url.pathname === '/escaped' || url.pathname === '/popup' || url.pathname === '/elsewhere') return send(200, 'text/html', '<p>away</p>');
     send(404, 'text/plain', 'not found');
   });
   return new Promise(r => server.listen(0, '127.0.0.1', () => r({ server, hits, origin: 'http://127.0.0.1:' + server.address().port })));
+}
+
+// The ad network: its tag writes a script and an element into the top window,
+// the way vdo.ai's site tag (a.vdo.ai/core/v-fenrirealm/vdo.ai.js) and
+// PubFuture's loader do from the real page.
+function startAdServer() {
+  const hits = [];
+  const server = http.createServer((req, res) => {
+    hits.push(req.url);
+    res.writeHead(200, { 'Content-Type': 'application/javascript' });
+    if (req.url.startsWith('/tag.js')) {
+      return res.end(`var s = top.document.createElement('script'); s.src = '${AD_ORIGIN}/core.js'; top.document.body.appendChild(s);
+        var d = top.document.createElement('div'); d.id = 'escaped-ad'; top.document.body.appendChild(d);`);
+    }
+    res.end('window.__adCoreRan = true;');
+  });
+  return new Promise(r => server.listen(0, '127.0.0.1', () => r({ server, hits, port: server.address().port })));
 }
 
 function loadPlugin(origin, mods) {
@@ -127,6 +188,9 @@ function tagsOf(html) { const $ = cheerio.load(html); return $('body *').map((_,
 
 async function main() {
   const { server, hits, origin } = await startServer();
+  const ads = await startAdServer();
+  // localhost, not 127.0.0.1: another origin, as the ad networks are.
+  AD_ORIGIN = 'http://localhost:' + ads.port;
   const browser = await chromium.launch();
   const results = [];
   const test = async (name, fn) => {
@@ -135,6 +199,12 @@ async function main() {
     catch (e) { results.push(['FAIL', name]); console.log('FAIL', name, '-', e.message); }
   };
   const ctx = await browser.newContext();
+  // Cloudflare's checker, which the site needs for its own verification.
+  let cloudflareHits = 0;
+  await ctx.route('https://challenges.cloudflare.com/**', (route) => {
+    cloudflareHits++;
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.__turnstileStub = true;' });
+  });
 
   // Placeholders come from the plugin itself, with the site rewritten to the stand-in.
   const nekoriPlugin = loadPlugin(origin, { nekori: true });
@@ -146,10 +216,12 @@ async function main() {
     for (const s of slugs) boxes.push(`<div class="nekori-chapter" data-nekori-chapter-id="${s.id}">${await placeholder(s.slug)}</div>`);
     server.readerDoc = `<!doctype html><html><head><meta name="viewport" content="width=400"></head><body>` +
       `<div class="nekori-reader">${boxes.join('')}</div>` +
-      `<script>window.__fenrirReaderTuning={timeoutMs:${opts.timeoutMs || 5000},revealMs:${opts.revealMs || 1500}};` +
+      `<script>window.__fenrirReaderTuning={timeoutMs:${opts.timeoutMs || 5000},revealMs:${opts.revealMs || 1500},personMs:${opts.personMs || 8000}};` +
       (opts.lnreader ? '' : `window.nekori={config:{chapter:{id:'${slugs[0].id}',progress:${opts.progress || 0}}},layout:null};`) +
       `</script><script src="/reader.js"></script></body></html>`;
     const page = await ctx.newPage();
+    page.logs = [];
+    page.on('console', (m) => page.logs.push(m.text()));
     await page.setViewportSize({ width: 400, height: 700 });
     await page.goto(origin + '/reader-doc');
     return page;
@@ -329,11 +401,78 @@ async function main() {
     await p2.close();
   });
 
+  await test('reader: the site page\'s ad scripts are not loaded, so nothing is written into the reader page', async () => {
+    const cfBefore = cloudflareHits;
+    const page = await openReader([{ id: '7', slug: 'ads' }]);
+    await waitState(page, ['done', 'failed']);
+    await page.waitForTimeout(500);
+    assert.strictEqual(await state(page), 'done', 'the page\'s own late script must still run and fill the text; status: ' +
+      await page.evaluate(() => document.querySelector('.fenrir-reader').textContent.slice(0, 300)));
+    assert.deepStrictEqual(ads.hits, [], 'scripts were requested from the ad network: ' + ads.hits.join(', '));
+    assert.strictEqual(await page.evaluate(() => !!document.getElementById('escaped-ad')), false, 'the ad tag wrote into the reader page');
+    assert.strictEqual(await page.evaluate(() => window.__adCoreRan === true), false, 'an ad script ran in the reader page');
+    assert(cloudflareHits > cfBefore, 'Cloudflare\'s checker was blocked too');
+    const blocked = page.logs.filter((l) => /blocked a script/.test(l));
+    assert(blocked.some((l) => l.includes('localhost')), 'the block was not logged: ' + JSON.stringify(blocked));
+    await page.close();
+  });
+  await test('reader: a page the frame moves to later is kept from loading ad scripts too', async () => {
+    const page = await openReader([{ id: '7', slug: 'adsnext' }]);
+    await waitState(page, ['done', 'failed']);
+    await page.waitForTimeout(500);
+    assert.strictEqual(await state(page), 'done');
+    assert(hits.some((h) => h.path === '/series/test-novel/adsnext') && ads.hits.every((u) => !/reloaded/.test(u)),
+      'the reloaded page loaded the ad tag: ' + ads.hits.join(', '));
+    assert.strictEqual(await page.evaluate(() => !!document.getElementById('escaped-ad')), false);
+    await page.close();
+  });
+  await test('reader: the site asking the person to confirm they are human is shown, not taken for the chapter', async () => {
+    const page = await openReader([{ id: '7', slug: 'human' }], { timeoutMs: 8000, revealMs: 6000 });
+    // Shown at once (well before revealMs): the box is for the person.
+    await page.waitForFunction(() => { const f = document.querySelector('iframe'); return f && f.style.opacity === '1'; }, null, { timeout: 2500 });
+    assert.strictEqual(await state(page), 'loading');
+    assert(/confirm/i.test(await page.evaluate(() => document.querySelector('.fenrir-reader-status').textContent)));
+    const frame = page.frames().find(f => f.url().endsWith('/series/test-novel/human'));
+    await frame.click('#cap-pass');
+    await waitState(page, ['done', 'failed']);
+    assert.strictEqual(await state(page), 'done');
+    const t = textOf(await page.evaluate(() => document.querySelector('.fenrir-reader').innerHTML));
+    REAL.forEach(r => assert(t.includes(r), 'missing: ' + r + ' IN ' + t));
+    assert(!/Confirm you/.test(t), 'the prompt was kept as text');
+    await page.close();
+  });
+  await test('reader: "We could not confirm your access" is not taken for the chapter', async () => {
+    const t0 = Date.now();
+    const page = await openReader([{ id: '7', slug: 'verifyfailed' }], { timeoutMs: 2000, revealMs: 6000, personMs: 2500 });
+    await page.waitForFunction(() => { const f = document.querySelector('iframe'); return f && f.style.opacity === '1'; }, null, { timeout: 2500 });
+    await waitState(page, ['done', 'failed']);
+    assert.strictEqual(await state(page), 'failed');
+    // The person gets personMs from when the box appeared, beyond timeoutMs.
+    assert(Date.now() - t0 >= 2600, 'gave up after ' + (Date.now() - t0) + ' ms, before the person\'s time was up');
+    assert(/could not confirm your access/.test(await page.evaluate(() => document.querySelector('.fenrir-reader-status').textContent)));
+    await page.close();
+  });
+  await test('plugin: with fetchViaWebview the human check is not taken for the chapter', async () => {
+    await assert.rejects(loadPlugin(origin, { fetchViaWebview: (u, o) => hiddenWebView(u, Object.assign({}, o, { timeoutMs: 1500 })) })
+      .parseChapter('series/test-novel/human'), /did not show this chapter/);
+  });
+  await test('plugin: a page returned showing the human check is refused with the reason', async () => {
+    // A host that returns as soon as any paragraph shows (no :not() support).
+    const early = async (url) => {
+      const p = await ctx.newPage();
+      try { await p.goto(url.split(SITE).join(origin + '/')); await p.waitForSelector('[data-testid="unlock-visible-challenge"]'); return { ok: true, html: await p.content() }; }
+      finally { await p.close(); }
+    };
+    await assert.rejects(loadPlugin(origin, { fetchViaWebview: early }).parseChapter('series/test-novel/human'),
+      /asks you to confirm you're human/);
+  });
+
   await browser.close();
   server.close();
+  ads.server.close();
   const failed = results.filter(r => r[0] === 'FAIL').length;
   // Rule 6: the suite must have run its cases.
-  assert(results.length >= 19, 'only ' + results.length + ' cases ran');
+  assert(results.length >= 25, 'only ' + results.length + ' cases ran');
   console.log(`${results.length - failed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }

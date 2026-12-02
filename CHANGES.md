@@ -1,5 +1,51 @@
 # Changes
 
+## 2026-12-02 (night) — Fenrir Realm-P 1.2.1: the site's ads no longer run in Nekori's reader
+
+- **Owner's report:** with 1.2.0 Nekori closed on about one Fenrir chapter in
+  ten; sometimes no next-chapter button at the end, or the chapter not marked
+  read; sometimes the next chapter stuck on Nekori's loading screen after the
+  previous one had loaded and been read (infinite scroll off).
+- **Crash log** (7 closes, WebView 157.0.8103.50): every one is the same
+  native crash inside Android System WebView on Nekori's main thread, a
+  use-after-free WebView caught (freed-memory pattern `0xEF…`). In the one with
+  a full log, WebView had just ended the reader page's process (a rejected
+  `TextInputStateChanged` message), and Nekori's handler for that calls
+  `loadUrl("about:blank")` and `destroy()` on the WebView. The crash dump
+  embedded in the log (decoded) shows Nekori fetching vdo.ai and PubFuture ad
+  files at that moment.
+- **Found:** run in our frame, the site's ad tags (vdo.ai, PubFuture) write
+  their scripts into the reader page itself, which the same-origin frame can
+  reach; vdo.ai's video player, Google's IMA and ad libraries, Vidverto and
+  Funding Choices then ran in Nekori's reader with 22 ad frames, and kept
+  running after the frame was gone (live page, desktop Chromium, stack traces
+  of each insertion).
+- **Fixed:** the reader script lets the page in its frame load scripts only
+  from fenrirealm.com and Cloudflare's checker (`challenges.cloudflare.com`,
+  which the site's verification needs). Live: a.vdo.ai, cdn.pubfuture-ad.com
+  and platform.bidgear.com blocked and logged, nothing added to the reader
+  page, the site's own app and check still ran. The site does not withhold
+  chapters when its ads do not load (it only counts that for analytics).
+- **Fixed:** the site's "Confirm you're human to continue reading" and "We
+  could not confirm your access" boxes were taken for chapter text (the frame
+  was then removed, so the check could not be done). The reader script now
+  shows the frame at once and gives the person three minutes; LNReader's
+  hidden WebView waits for real text and refuses the prompt with its reason.
+- Whether the missing next-chapter button, the missed read mark and the
+  stuck loading screen came from the ads running in the reader is not
+  proven; they were not reproduced here (this machine's emulators cannot run
+  Nekori's reader). The crash path itself is in Nekori and WebView.
+- Tests: `test/fenrir_reader_test.js`, 25 cases (6 new: an ad tag that writes
+  into `window.top`, loaded four ways and after a reload of the page; both
+  unlock boxes in the reader script; the prompt in LNReader's route, waited
+  past and refused). Each new case failed on 1.2.0. Ten parts of the fix were
+  each removed once and a case failed every time (the `src` property gate,
+  the attribute gate, the insertion gate, Cloudflare allowed, the guard
+  loop, re-guarding a later page, unlock boxes in the reader script, the
+  person's time, the LNReader selector, unlock boxes in the plugin).
+  `check.sh --live`: 39 passed, 2 skipped (Cloudflare checks on Novellunar
+  and Novel Updates).
+
 ## 2026-12-02 (evening) — NovelScroll-P and WeebsRead-P
 
 - **NovelScroll-P 1.0.0** (novelscroll.com): browse (the whole catalogue, one

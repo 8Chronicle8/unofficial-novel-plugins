@@ -76,7 +76,7 @@
       "id": "fenrirealm",
       "name": "Fenrir Realm-P",
       "site": "https://fenrirealm.com/",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "lang": "English",
       "engine": "bespoke-sveltekit-api",
       "customJS": "static/fenrirealm/reader.js",

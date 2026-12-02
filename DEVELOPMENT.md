@@ -90,7 +90,9 @@ device and takes the text it displays:
 
 - `readingRoute()`: `@libs/fetch` has `fetchViaWebview` (LNReader since PR
   #2128, 2026-11-16) → load the page in LNReader's hidden WebView, wait for
-  `#reader-area-<uuid> p:not([aria-hidden])`, clean the box with cheerio.
+  `#reader-area-<uuid> p:not([aria-hidden]):not([data-testid^="unlock-"] p)`
+  (a chapter paragraph, not the site's unlock prompt), clean the box with
+  cheerio; a box showing an unlock prompt is an error naming it.
   Else `@nekori/pluginMetadata` exists (Nekori; LNReader and Nekori return
   undefined for an unknown module, a stricter host may throw, so the require is
   in a try) → return a placeholder `div.fenrir-reader[data-fenrir-page][data-fenrir-uuid]`.
@@ -108,9 +110,37 @@ device and takes the text it displays:
   the reader opened (`seekPercent` when paged, scroll otherwise). After 12 s
   without text the frame is shown so a person can complete what the page asks;
   after 45 s, a page that left the site, or "Too Many Attempts" shown on the
-  page: an error with Try again. Logs start `[fenrir-reader]`. Cost, measured
+  page: an error with Try again. The site's unlock boxes
+  (`[data-testid^="unlock-"]`: "Confirm you're human to continue reading",
+  "We could not confirm your access") are never text: the frame is shown at
+  once and the person gets `PERSON_MS` (3 min) from then. Logs start
+  `[fenrir-reader]`. Cost, measured
   2026-12-02 on the live reader page (450 elements, desktop Chromium): 1.1 ms
   per poll while the text is pending; polling stops once a chapter is in.
+- **Scripts in the frame.** Run as the site serves it, the page's ad tags
+  write into the reader page: the frame is same-origin with it, so
+  `a.vdo.ai/core/v-fenrirealm/vdo.ai.js` and PubFuture's `pt.js` append their
+  scripts to `window.top` (stack traces, live page, 2026-12-02), then vdo.ai's
+  player, Google's IMA, GPT, Vidverto and Funding Choices load there; after
+  the frame was removed 22 ad frames and their scripts stayed in the reader.
+  `guardFrame` patches the frame's realm so a script element gets a `src`
+  only from the page's own origin or `challenges.cloudflare.com` (the site
+  says its verification needs it): the `src` property and
+  `setAttribute`/`setAttributeNS`, and on insertion (`appendChild`,
+  `insertBefore`, `replaceChild`, `append`, `prepend`, `before`, `after`,
+  `replaceWith`, `insertAdjacentElement`) any script inside the inserted node
+  with another `src` loses it. Each blocked host is logged once. Chromium
+  keeps the frame's initial about:blank window for its first same-origin
+  page, so that page is guarded before its first script; a later page in the
+  frame is guarded within `GUARD_MS` (20 ms). Not covered: a third-party
+  `<script>` written in the page's HTML (the site has only Google Tag
+  Manager's there) and `document.write`. Live, 2026-12-02, desktop Chromium:
+  blocked a.vdo.ai, cdn.pubfuture-ad.com, platform.bidgear.com; nothing was
+  added to the reader page; the page's own app and Cap check ran (Cap then
+  refused the automated browser, "Blocked by instrumentation", and the page
+  showed its human-check box, which the script left to the person). The site
+  only counts blocked ads for analytics (`trackAdBlockDetected`); it does not
+  withhold chapters.
 - `reader.css` keeps the placeholder taller than the screen while it loads, so
   Nekori does not mark the chapter read on a loading note.
 - Locked chapters are known from the stored chapter list (refreshed when a
@@ -122,11 +152,33 @@ device and takes the text it displays:
   crash log was taken, so the cause inside Nekori is unknown; the README says
   to keep the default.
   Downloads store the placeholder.
+- **Crash log, owner's phone (Galaxy SM-S948B, Android 17, WebView
+  157.0.8103.50, Nekori 0.1.3, with 1.2.0), 2026-12-02.** Seven closes, all the
+  same native crash on Nekori's main thread: SIGSEGV reading `0x8073dbfbfc` in
+  `art::JNI::NewGlobalRef`, called from `libwebviewchromium.so` in a task run
+  by the looper (no Java frame), with a register holding
+  `0xefefefefefefefef`, PartitionAlloc's fill for freed memory under
+  MiraclePtr: a use-after-free inside WebView that WebView caught. Five came
+  4–12 s after restarts (the reopened chapter crashed again). The one with a
+  full log (18:08) was preceded, 0.47 s earlier, by `Message 4 rejected by
+  interface blink.mojom.WidgetHost` (`TextInputStateChanged` in 157); a
+  rejected message makes the browser end the page's renderer, and Nekori's
+  `onRenderProcessGone` then calls `stopLoading()`, `loadUrl("about:blank")`
+  and `destroy()` on that WebView. WebView's crash dump (embedded in the log as
+  base94 + zlib, decoded) shows Nekori's network threads fetching from
+  vdo.ai, cdnpf.com and pubfuture-ad.com at the time: the site's ads were
+  running in the reader. 1.2.1 keeps them out; the crash path itself is in
+  Nekori/WebView. Page console messages (`[fenrir-reader]` lines) reach
+  logcat at info level, but Nekori's "Dump crash logs" writes errors only
+  unless Settings → Advanced → Verbose logging is on (`CrashLogUtil`:
+  `logcat *:E`, or `*:V` when verbose).
 
 `test/fenrir_reader_test.js` runs both routes in Chromium against a local
 stand-in (text after a delay, never, a click-to-pass check, top-navigation and
 popup attempts, an off-site redirect, a rate-limit page, appended chapters,
-saved position) and holds the plugin's cheerio cleaner and the script's DOM
+saved position, an ad tag that writes into `window.top` loaded four ways and
+after a reload of the page, the site's two unlock boxes with their real
+markup) and holds the plugin's cheerio cleaner and the script's DOM
 cleaner to the same output. `harness.js --nekori` checks live that the
 placeholder's page answers 200 and holds `reader-area-<uuid>`.
 

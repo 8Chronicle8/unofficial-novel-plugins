@@ -61,9 +61,21 @@ Sites that need more than a plain request:
     "Loading this chapter from Fenrir Realm's reader page…" and the text
     replaces it after a few seconds. Keep **Use plugin custom JavaScript** and
     **Use plugin custom CSS** on (reader settings; both on by default).
-    If the page wants a person (a visible check or a sign-in), it is shown in
-    the chapter so you can complete it there. A *downloaded* Fenrir chapter
-    holds only that note and loads the text when opened online.
+    If the page wants a person (its "Confirm you're human to continue
+    reading" box, another check, a sign-in), it is shown in the chapter so you
+    can complete it there; you have three minutes once it asks. A
+    *downloaded* Fenrir chapter holds only that note and loads the text when
+    opened online.
+    The site's page runs hidden inside Nekori's reader, and its ads (vdo.ai,
+    PubFuture and others) used to write themselves into the reader and keep
+    running there, video ads included. Since 1.2.1 the page may load scripts
+    only from fenrirealm.com and Cloudflare's checker, so no ads run in the
+    reader. If Nekori still closes on a Fenrir chapter, send its crash log
+    (Settings → Advanced: turn on Verbose logging, reproduce the close, then
+    Dump crash logs; without Verbose logging the log holds errors only, not
+    the reader script's lines): the closes seen so far were a
+    crash inside Android System WebView 157 while Nekori cleaned up after the
+    chapter's page process ended (DEVELOPMENT.md).
   - *LNReader:* chapters are read in its hidden WebView when the app has
     `fetchViaWebview` (added to LNReader on 2026-11-16, after 2.1.4); older versions say
     so and you read Fenrir chapters in WebView.

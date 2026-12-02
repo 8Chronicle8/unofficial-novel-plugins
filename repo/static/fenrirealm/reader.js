@@ -11,6 +11,13 @@
 // a real WebView. If the page needs the person (a visible check, a sign-in),
 // the frame is shown so they can act on it.
 //
+// Inside the frame the page may load scripts only from its own site and from
+// Cloudflare's checker. The rest of what it loads is advertising: run in the
+// frame, vdo.ai's and PubFuture's tags append their scripts to the reader page
+// itself (window.top, reachable because the frame is same-origin), where video
+// ads, Google's ad libraries and twenty-odd ad frames kept running after the
+// frame was gone (measured on the live page, 2026-12-02).
+//
 // The text-cleaning rules are the plugin's (readerText in fenrirealm.js);
 // test/fenrir_reader_test.js holds both copies to the same fixtures.
 (function () {
@@ -24,8 +31,15 @@
   var tuning = window.__fenrirReaderTuning || {};
   var TIMEOUT_MS = tuning.timeoutMs || 45000;
   var REVEAL_MS = tuning.revealMs || 12000;
+  // How long the person has once the page asks them to confirm something.
+  var PERSON_MS = tuning.personMs || 180000;
   var POLL_MS = 250;
   var SETTLE_MS = 500;
+  // How often the frame is checked for a new page to guard (see guardFrame).
+  var GUARD_MS = 20;
+  // Script hosts the site's page may use besides its own: Cloudflare's checker,
+  // which the site says its verification needs ("allow challenges.cloudflare.com").
+  var SCRIPT_HOSTS = ['challenges.cloudflare.com'];
 
   var DROP = '[aria-hidden="true"], .reader-attribution, [data-fr-attr], style, script, noscript, template, ' +
     'button, svg, form, input, select, textarea, iframe';
@@ -49,10 +63,15 @@
     return out.join(' ');
   }
 
-  // {html} once the chapter is shown, {pending: what the box shows} before.
+  // {html} once the chapter is shown, {pending: what the box shows} before;
+  // person: true when the box is one of the site's unlock prompts ("Confirm
+  // you're human to continue reading", "We could not confirm your access"),
+  // which are for the person, never chapter text.
   function readerText(doc, uuid) {
     var area = doc && doc.getElementById('reader-area-' + uuid);
     if (!area) return { pending: 'no reader box yet' };
+    var unlock = area.querySelector('[data-testid^="unlock-"]');
+    if (unlock) return { pending: collapse(unlock.textContent).slice(0, 160), person: true };
     var shown = Array.prototype.filter.call(area.querySelectorAll('p:not([aria-hidden="true"])'), function (p) {
       return collapse(p.textContent).length > 0;
     });
@@ -79,6 +98,75 @@
     var text = collapse(box.textContent.replace(INVISIBLE, ''));
     if (text.length < 20) return { pending: 'reader box holds no chapter text yet' };
     return { html: box.innerHTML.trim() };
+  }
+
+  function scriptAllowed(src, base) {
+    var u;
+    try { u = new URL(String(src), base); } catch (e) { return false; }
+    return u.origin === window.location.origin || (u.protocol === 'https:' && SCRIPT_HOSTS.indexOf(u.hostname) !== -1);
+  }
+
+  // Keeps every other script out of the page in the frame: a script element
+  // gets no other src (property or attribute), and one that arrives with such
+  // a src anyway (a parsed fragment, a clone) loses it before it is inserted.
+  // Applied to each new page the frame shows, within GUARD_MS of it appearing;
+  // the site's own page loads its ads seconds later, after it has started.
+  function guardFrame(frame) {
+    var win, doc;
+    try { win = frame.contentWindow; doc = win && win.document; } catch (e) { return; }
+    if (!win || !doc || win.__fenrirScriptGate) return;
+    var S = win.HTMLScriptElement, E = win.Element, N = win.Node;
+    var srcProp = S && Object.getOwnPropertyDescriptor(S.prototype, 'src');
+    if (!srcProp || !srcProp.set) return;
+    win.__fenrirScriptGate = true;
+    var blockedHosts = {};
+    var allowed = function (src) {
+      var base;
+      try { base = win.document.baseURI; } catch (e) { base = window.location.href; }
+      if (scriptAllowed(src, base)) return true;
+      var host;
+      try { host = new URL(String(src), base).host; } catch (e) { host = String(src).slice(0, 80); }
+      if (!blockedHosts[host]) {
+        blockedHosts[host] = true;
+        log('blocked a script from ' + host + ' in Fenrir Realm\'s page (its ads write themselves into the reader page)');
+      }
+      return false;
+    };
+    var setAttribute = E.prototype.setAttribute, setAttributeNS = E.prototype.setAttributeNS;
+    Object.defineProperty(S.prototype, 'src', {
+      configurable: true, enumerable: srcProp.enumerable, get: srcProp.get,
+      set: function (value) { if (allowed(value)) srcProp.set.call(this, value); },
+    });
+    E.prototype.setAttribute = function (name, value) {
+      if (this instanceof S && String(name).toLowerCase() === 'src' && !allowed(value)) return undefined;
+      return setAttribute.apply(this, arguments);
+    };
+    E.prototype.setAttributeNS = function (ns, name, value) {
+      if (this instanceof S && String(name).toLowerCase() === 'src' && !allowed(value)) return undefined;
+      return setAttributeNS.apply(this, arguments);
+    };
+    var disarm = function (node) {
+      if (!node || node.nodeType !== 1 && node.nodeType !== 11) return;
+      var scripts = node.nodeType === 1 && node.tagName === 'SCRIPT' ? [node] : [];
+      if (node.querySelectorAll) scripts = scripts.concat(Array.prototype.slice.call(node.querySelectorAll('script[src]')));
+      scripts.forEach(function (el) {
+        var src = el.getAttribute('src');
+        if (src === null || allowed(src)) return;
+        el.removeAttribute('src');
+        setAttribute.call(el, 'type', 'text/x-blocked');
+      });
+    };
+    [[N.prototype, ['appendChild', 'insertBefore', 'replaceChild']],
+      [E.prototype, ['append', 'prepend', 'before', 'after', 'replaceWith', 'insertAdjacentElement']]].forEach(function (pair) {
+      pair[1].forEach(function (name) {
+        var original = pair[0][name];
+        if (typeof original !== 'function') return;
+        pair[0][name] = function () {
+          for (var i = 0; i < arguments.length; i++) disarm(arguments[i]);
+          return original.apply(this, arguments);
+        };
+      });
+    });
   }
 
   function setStatus(box, message, isError) {
@@ -170,8 +258,18 @@
       frame.addEventListener('load', function () { loaded = true; });
       frame.src = page;
       box.appendChild(frame);
+      (function guard() {
+        if (!frame.isConnected) return;
+        guardFrame(frame);
+        setTimeout(guard, GUARD_MS);
+      })();
 
-      var started = Date.now(), revealed = false, lastHtml = null, sameSince = 0, lastPending = '';
+      var started = Date.now(), revealed = false, lastHtml = null, sameSince = 0, lastPending = '', personSince = 0;
+      var reveal = function (message) {
+        revealed = true;
+        frame.style.cssText = 'display:block;width:100%;height:75vh;border:1px solid currentColor;opacity:1;pointer-events:auto;';
+        setStatus(box, message);
+      };
       (function poll() {
         if (!box.isConnected) { log('placeholder left the page; stopped'); return resolve(); }
         var elapsed = Date.now() - started;
@@ -200,16 +298,21 @@
           if (got.html !== lastHtml) { lastHtml = got.html; sameSince = Date.now(); }
         } else {
           lastPending = got.pending;
+          if (got.person && !personSince) {
+            personSince = Date.now();
+            reveal('Fenrir Realm\'s page asks you to confirm before it shows the chapter ("' + lastPending + '"). ' +
+              'Do it in the page below; the chapter replaces it once it appears.');
+            log('the page asks the person after ' + elapsed + ' ms: ' + lastPending);
+          }
         }
         if (!revealed && elapsed >= REVEAL_MS && !got.html) {
-          revealed = true;
-          frame.style.cssText = 'display:block;width:100%;height:75vh;border:1px solid currentColor;opacity:1;pointer-events:auto;';
-          setStatus(box, 'Fenrir Realm\'s page has not shown the text yet ("' + lastPending + '"). The page is shown ' +
+          reveal('Fenrir Realm\'s page has not shown the text yet ("' + lastPending + '"). The page is shown ' +
             'below in case it asks for a check or a sign-in; the chapter replaces it once it appears.');
           log('revealed the page after ' + elapsed + ' ms: ' + lastPending);
         }
-        if (elapsed >= TIMEOUT_MS) {
-          fail(box, frame, 'Fenrir Realm\'s reader page did not show the chapter within ' + Math.round(TIMEOUT_MS / 1000) +
+        var deadline = personSince ? Math.max(started + TIMEOUT_MS, personSince + PERSON_MS) : started + TIMEOUT_MS;
+        if (Date.now() >= deadline) {
+          fail(box, frame, 'Fenrir Realm\'s reader page did not show the chapter within ' + Math.round((deadline - started) / 1000) +
             ' seconds (it showed: "' + lastPending + '"). Tap Try again, or open the chapter in WebView.');
           return resolve();
         }

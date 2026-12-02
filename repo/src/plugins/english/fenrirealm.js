@@ -136,6 +136,13 @@ function readerText(pageHtml, uuid) {
   var $ = cheerio.load(pageHtml);
   var area = $('[id="reader-area-' + uuid + '"]').first();
   if (!area.length) return { error: 'the page has no reader box for this chapter' };
+  // The site's unlock prompts are for the person, never chapter text.
+  var unlock = area.find('[data-testid^="unlock-"]').first();
+  if (unlock.length) {
+    var said = clean(unlock.text()).slice(0, 160);
+    return { error: (unlock.attr('data-testid') === 'unlock-visible-challenge'
+      ? 'it asks you to confirm you\'re human' : 'it could not confirm your access') + ' ("' + said + '")' };
+  }
   area.find(DROP).remove();
   area.find('p, div, span, small').each(function () {
     var t = $(this).text().trim();
@@ -173,7 +180,8 @@ function readingRoute() {
 
 async function readInHiddenWebView(pageUrl, uuid) {
   var res = await require('@libs/fetch').fetchViaWebview(pageUrl, {
-    waitForSelector: '[id="reader-area-' + uuid + '"] p:not([aria-hidden="true"])',
+    // A paragraph of the chapter: not a decoy, not one of the site's unlock prompts.
+    waitForSelector: '[id="reader-area-' + uuid + '"] p:not([aria-hidden="true"]):not([data-testid^="unlock-"] p)',
     timeoutMs: WEBVIEW_TIMEOUT_MS,
     settleMs: 500,
   });
@@ -210,7 +218,7 @@ var Plugin = /** @class */ (function () {
     this.id = 'fenrirealm';
     this.name = 'Fenrir Realm-P';
     this.site = SITE;
-    this.version = '1.2.0';
+    this.version = '1.2.1';
     this.icon = 'icons/fenrirealm.png';
     // Genre ids are the site's numeric ids (genres[]=<id>); slugs are ignored.
     this.filters = {
