@@ -51,11 +51,11 @@ Sites that need more than a plain request:
   the site's check in the browser for every chapter. Fenrir Realm-P has that
   page do the reading, in a real WebView on your device, and takes the text it
   shows; nothing is solved or imitated by the plugin.
-  - *Nekori:* first set Settings → Advanced → Novel WebView → **Network
-    request handling** to "Load HTTP and HTTPS resources directly in WebView".
-    With the default ("Application network interceptor") Nekori crashed
-    several times on a phone before Fenrir chapters loaded (2026-12-02); with
-    the WebView setting they load without crashing. Chapters open with
+  - *Nekori:* leave Settings → Advanced → Novel WebView → **Network request
+    handling** at its default, "Application network interceptor". With "Load
+    HTTP and HTTPS resources directly in WebView" Nekori crashed on a phone
+    when opening Fenrir chapters (2026-12-02); with the default they load.
+    Chapters open with
     "Loading this chapter from Fenrir Realm's reader page…" and the text
     replaces it after a few seconds. Keep **Use plugin custom JavaScript** and
     **Use plugin custom CSS** on (reader settings; both on by default).

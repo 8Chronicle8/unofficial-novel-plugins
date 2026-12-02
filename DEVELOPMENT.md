@@ -108,12 +108,12 @@ device and takes the text it displays:
   Nekori does not mark the chapter read on a loading note.
 - Locked chapters are known from the stored chapter list (refreshed when a
   chapter is missing or looks locked) and refused with the price.
-- On a phone (owner, 2026-12-02) Fenrir chapters load in Nekori, but only
-  with "Network request handling" set to "Load HTTP and HTTPS resources
-  directly in WebView": with the default "Application network interceptor"
-  (Nekori fetches the frame's GET requests through OkHttp) the app crashed
-  several times before chapters loaded. No crash log was taken, so the cause
-  inside Nekori is unknown; the README makes the setting a requirement.
+- On a phone (owner, 2026-12-02) Fenrir chapters load in Nekori with
+  "Network request handling" at its default, "Application network
+  interceptor" (Nekori fetches the frame's GET requests through OkHttp). Set
+  to "Load HTTP and HTTPS resources directly in WebView", the app crashed. No
+  crash log was taken, so the cause inside Nekori is unknown; the README says
+  to keep the default.
   Downloads store the placeholder.
 
 `test/fenrir_reader_test.js` runs both routes in Chromium against a local

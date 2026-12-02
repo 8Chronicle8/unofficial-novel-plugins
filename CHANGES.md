@@ -1,6 +1,6 @@
 # Changes
 
-## 2026-12-02 (later) — Novel Updates-P 1.0.1; Fenrir needs Nekori's WebView network setting
+## 2026-12-02 (later) — Novel Updates-P 1.0.1; Fenrir needs Nekori's default network setting
 
 - **Novel Updates-P 1.0.1.** On the owner's phone 1.0.0 told them to pass the
   check in WebView, but Nekori's WebView showed no check and the plugin still
@@ -18,10 +18,12 @@
   site (Cloudflare challenged; message and log line as specified, no cookie
   value in the log).
 - **Fenrir Realm in Nekori** needs Settings → Advanced → Novel WebView →
-  Network request handling → "Load HTTP and HTTPS resources directly in
-  WebView": with the default the app crashed several times on the owner's
-  phone before chapters loaded; with it, chapters load. The README now says so
-  up front instead of as a fallback.
+  Network request handling left at its default, "Application network
+  interceptor": with "Load HTTP and HTTPS resources directly in WebView" the
+  app crashed on the owner's phone; with the default, chapters load. The
+  README used to suggest the WebView setting when chapters stayed on the
+  loading note; it now says to keep the default. (The first version of this
+  entry, in commit 70cf757, had the two settings the wrong way round.)
 
 ## 2026-12-02 — Nekori: icons, Fenrir 1.2.0, Curspe, Novel Updates; three plugins removed
 
