@@ -214,6 +214,15 @@ Found 2026-12-02:
   not shown for Nekori. Likely, not proven: LNReader holds a pass its WebView
   earned earlier; Nekori's WebView is not challenged, so it never gets one,
   while Nekori's OkHttp requests are.
+- Owner's phone with 1.0.1, after opening Novel Updates in Nekori's WebView
+  (no check shown): "Network request failed, after 4 s ... [Nekori cookies
+  for Novel Updates: Cloudflare pass no before, no after; signed in yes.]".
+  So the WebView and the plugin share the jar (sign-in cookie seen), Nekori
+  holds no pass and its WebView earns none. The 4 s (19 s on the emulator,
+  where the hidden WebView got Turnstile) suggests the hidden WebView is not
+  challenged either. Novel Updates cannot work in Nekori through plugin
+  requests; it needs a WebView fetch for plugins in Nekori (no plugin API
+  for one in 0.1.3 or on main at 876c67d).
 - Emulator (`organizer-test`, Android 14, WebView 113, this machine's
   connection): LNReader 2.1.4 with the official plugin showed "No results
   found" and its WebView a Turnstile box (left unticked); Nekori 0.1.3 with

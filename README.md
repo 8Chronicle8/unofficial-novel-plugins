@@ -81,8 +81,10 @@ Sites that need more than a plain request:
     WebView, pass it and refresh. If WebView opens Novel Updates with no check
     and the message still says "Cloudflare pass no", Nekori got no pass that
     way, and Novel Updates cannot be read in Nekori until Nekori can fetch
-    through its WebView. (2026-12-02, on a phone: Nekori failed while
-    LNReader on the same phone worked.)
+    through its WebView. That is what happened on a phone on 2026-12-02: no
+    check in WebView, then "Cloudflare pass no before, no after; signed in
+    yes", while LNReader on the same phone worked. A request for that
+    feature is drafted for Nekori's developer.
   - Novel Updates-P is the official plugin with these messages added (MIT,
     see the file's header); it installs next to the official one.
 - **Novellunar** is behind a Cloudflare check; pass it once in WebView.
