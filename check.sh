@@ -45,6 +45,12 @@ for i, p in st.items():
 "
 
 step "Nekori manifest rules" python3 -I tools/check_manifest.py repo/.dist/plugins.min.json
+OFFICIAL_MANIFEST="$MIRROR_DATA/lnreader/plugins/.dist/plugins.min.json"
+if [ -f "$OFFICIAL_MANIFEST" ]; then
+  step "no id shared with official plugins" python3 -I tools/check_manifest.py repo/.dist/plugins.min.json --official "$OFFICIAL_MANIFEST"
+else
+  skp "official id clash: no official manifest at $OFFICIAL_MANIFEST"
+fi
 ICON_FONT=${ICON_FONT:-/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf}
 if [ -f "$ICON_FONT" ]; then
   step "icons drawn" python3 -I tools/make_icons.py --font "$ICON_FONT" --check

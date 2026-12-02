@@ -42,11 +42,11 @@ var KEYLEN = 32;
 
 var Plugin = /** @class */ (function () {
   function Plugin() {
-    this.id = 'noveldex';
+    this.id = 'noveldexp';
     this.name = 'NovelDex-P';
     this.site = SITE;
     this.version = '1.1.0';
-    this.icon = 'icons/noveldex.png';
+    this.icon = 'icons/noveldexp.png';
     // Browse filters as the official LNReader noveldex plugin declares them
     // (lnreader-plugins plugins/v3.0.0@1e116f1); the JSON API takes the same params.
     this.filters = {

@@ -25,6 +25,13 @@
   surfaced as a bare "Network request failed"; it now says which site stopped
   the request and how to pass the check in WebView. Offline test against the
   official plugin (`test/novelupdates_test.js`, 14 cases).
+- **New ids for NovelDex-P and Noice Translations-P** (`noveldexp`,
+  `noicetranslationsp`), on the owner's instruction: they had the official
+  plugins' ids, so only one of each pair could be installed. Only the id and
+  icon lines changed (the Noice plugin regenerated from its template; its
+  filter file renamed). `check_manifest.py --official` now fails on any id the
+  official repository uses; it failed on the old ids. Novels added from the old
+  versions need Browse → Migrate.
 - **Removed** on the owner's instruction, because the official LNReader
   repository has them: Penguin Squad-P (`penguinsquad.js`, 10 832 bytes),
   WuxiaWorld.site-P (`wuxiaworldsite.js`, 15 226 bytes, and

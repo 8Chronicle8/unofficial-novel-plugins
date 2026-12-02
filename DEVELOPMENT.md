@@ -14,11 +14,18 @@ or synced by `tools/private_common.py`.
 
 ## Plugins (12)
 Template plugins, re-emitted with `lnrepo.py regen <id>`:
-noicetranslations (`madara`); dobytranslations, primodialtranslation
+noicetranslationsp (`madara`); dobytranslations, primodialtranslation
 (`lightnovelwp`). Edit the template, not the output.
 
 Hand-written: thesuniscold (`wpblog`, since adapted), taptotale (`universal`),
-novellunar, noveldex, botitranslation, brightnovels, fenrirealm, curspe.
+novellunar, noveldexp, botitranslation, brightnovels, fenrirealm, curspe.
+
+**Ids:** an app holds one plugin per id, so an id must differ from every
+official plugin's (`check_manifest.py --official`, run by `check.sh` against
+the mirrored official manifest). The convention is the site's name plus `p`
+when the plain name is taken. Changing an id detaches novels already in a
+library (they are keyed by plugin id and path), so it is done only when needed
+and users migrate.
 
 Made from the official plugin: novelupdatesp, by `tools/make_novelupdates.js`
 (see novelupdates.com below). Edit the script's EDITS, not the output.
@@ -124,7 +131,7 @@ chapter list from `chapter/1`'s RSC (`allChapters`). Chapter bodies arrive
 encoded and are decoded in-plugin. HTML routes return 403 to Node's fetch (TLS
 fingerprint) but 200 to curl and the app; the harness only uses the API.
 
-### Madara sites (noicetranslations)
+### Madara sites (noicetranslationsp)
 Post-type slug varies (`novel|manga|series|...`): the template probes and
 caches it. Filtered browsing uses the search form
 (`/page/N/?s=&post_type=wp-manga&genre[]=...`). Paid chapters carry

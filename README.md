@@ -36,8 +36,10 @@ generate, test and back them up:
 
 Genesis Studio, Penguin Squad and WuxiaWorld.site were removed on 2026-12-02:
 the official LNReader repository has plugins for them; use those.
-NovelDex-P and Noice Translations-P use the same ids as the official NovelDex
-and Noice Translations plugins, so only one of each pair can be installed.
+No plugin here shares its id with an official plugin (`check.sh` checks), so
+each installs next to the official one. NovelDex-P and Noice Translations-P
+had the official ids until 2026-12-02 (now `noveldexp`, `noicetranslationsp`);
+novels added from the old versions are moved over with Browse → Migrate.
 
 "Hide locked chapters" is in each plugin's settings. Locked (paid) chapters are
 listed with a 🔒 and are never unlocked: the plugins read only what a site

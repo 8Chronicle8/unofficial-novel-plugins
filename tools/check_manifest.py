@@ -15,7 +15,9 @@ At install it downloads url, customJS and customCSS (absolute http(s) URLs)
 and requires the plugin code's id to equal the entry's id.
 Beyond Nekori: ids are unique, and every URL names a file in this repository
 (the part after --prefix, default '/main/repo/'), so a push cannot publish a
-manifest that points at missing files.
+manifest that points at missing files. With --official <manifest>, no id may
+be one the official LNReader repository uses: an app holds one plugin per id,
+so a shared id means only one of the two can be installed.
 """
 import argparse
 import json
@@ -33,9 +35,18 @@ def main():
     ap.add_argument("manifest", help="the built manifest, e.g. repo/.dist/plugins.min.json")
     ap.add_argument("--prefix", default="/main/repo/",
                     help="the part of each URL after which the repository path starts")
+    ap.add_argument("--official", help="the official repository's manifest; its ids must not be reused")
     args = ap.parse_args()
     path, prefix = args.manifest, args.prefix
     problems = []
+    official = {}
+    if args.official:
+        try:
+            official = {p["id"]: p.get("name") for p in json.load(open(args.official, encoding="utf-8"))}
+        except (OSError, ValueError, TypeError, KeyError) as e:
+            sys.exit(f"FAIL {args.official}: not an official manifest ({e})")
+        if not official:
+            sys.exit(f"FAIL {args.official}: lists no plugins")
     try:
         entries = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -59,6 +70,8 @@ def main():
             problems.append(f"{where}: unsafe id")
         if pid in seen:
             problems.append(f"{where}: id used twice")
+        if pid in official:
+            problems.append(f"{where}: the official plugin {official[pid]!r} uses this id too; only one can be installed")
         seen.add(pid)
         if "minApiVersion" in e and not (isinstance(e["minApiVersion"], (int, float))
                                          and not isinstance(e["minApiVersion"], bool)
@@ -89,7 +102,8 @@ def main():
         print("FAIL " + p)
     if problems:
         sys.exit(1)
-    print(f"{path}: {len(entries)} entries meet Nekori's manifest rules")
+    print(f"{path}: {len(entries)} entries meet Nekori's manifest rules"
+          + (f"; no id shared with {len(official)} official plugins" if official else ""))
 
 
 if __name__ == "__main__":

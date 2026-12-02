@@ -25,7 +25,7 @@
       "engine": "bespoke-storywave"
     },
     {
-      "id": "noicetranslations",
+      "id": "noicetranslationsp",
       "name": "Noice Translations-P",
       "site": "https://noicetranslations.com/",
       "version": "1.1.0",
@@ -57,7 +57,7 @@
       "engine": "bespoke-nextrsc"
     },
     {
-      "id": "noveldex",
+      "id": "noveldexp",
       "name": "NovelDex-P",
       "site": "https://noveldex.io/",
       "version": "1.1.0",

@@ -26,11 +26,11 @@ var defaultCover = require('@libs/defaultCover').defaultCover;
 
 var Plugin = /** @class */ (function () {
   function Plugin() {
-    this.id = 'noicetranslations';
+    this.id = 'noicetranslationsp';
     this.name = 'Noice Translations-P';
     this.site = 'https://noicetranslations.com/';
     this.version = '1.1.0';
-    this.icon = 'icons/noicetranslations.png';
+    this.icon = 'icons/noicetranslationsp.png';
     this.filters = {
       "genre[]": {
         "type": "Checkbox",
