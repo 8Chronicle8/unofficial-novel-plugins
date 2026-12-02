@@ -63,8 +63,8 @@ function gcm(key, iv) {
 
 const UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36';
 
-function makeLibs(storage) {
-  return {
+function makeLibs(storage, nekori) {
+  const libs = {
     '@libs/fetch': {
       fetchApi: (url, opts) => {
         const o = Object.assign({}, opts || {});
@@ -85,11 +85,15 @@ function makeLibs(storage) {
     'htmlparser2': require('htmlparser2'),
     'dayjs': require('dayjs'),
   };
+  // --nekori: the app is Nekori, which also offers its own @nekori modules
+  // (a plugin can tell the two apps apart by them).
+  if (nekori) libs['@nekori/pluginMetadata'] = { ContentType: {}, ContentWarning: {} };
+  return libs;
 }
 
-function loadPlugin(file, storage) {
+function loadPlugin(file, storage, nekori) {
   const code = fs.readFileSync(file, 'utf8');
-  const libs = makeLibs(storage);
+  const libs = makeLibs(storage, nekori);
   const exports = {}, module = { exports };
   new Function('require', 'exports', 'module', code)(
     n => { if (n in libs) return libs[n]; throw new Error('plugin requires a lib the app does not provide: ' + n); },
@@ -130,25 +134,26 @@ function checkFilters(filters) {
 const LOCK = /^🔒/;
 
 function parseArgs(argv) {
-  const a = { file: null, term: null, hideLocked: false, filters: null, novel: null, json: false };
+  const a = { file: null, term: null, hideLocked: false, filters: null, novel: null, json: false, nekori: false };
   for (let i = 0; i < argv.length; i++) {
     const v = argv[i];
     if (v === '--hide-locked') a.hideLocked = true;
     else if (v === '--json') a.json = true;
+    else if (v === '--nekori') a.nekori = true;
     else if (v === '--filters') a.filters = JSON.parse(argv[++i]);
     else if (v === '--novel') a.novel = argv[++i];
     else if (!a.file) a.file = v;
     else if (!a.term) a.term = v;
     else throw new Error('unexpected argument: ' + v);
   }
-  if (!a.file) throw new Error('usage: node harness.js <plugin.js> [searchTerm] [--hide-locked] [--filters JSON] [--novel PATH] [--json]');
+  if (!a.file) throw new Error('usage: node harness.js <plugin.js> [searchTerm] [--hide-locked] [--filters JSON] [--novel PATH] [--json] [--nekori]');
   return a;
 }
 
 async function run(args) {
   const result = { plugin: path.basename(args.file), steps: {} };
   const storage = new Storage();
-  const plugin = loadPlugin(args.file, storage);
+  const plugin = loadPlugin(args.file, storage, args.nekori);
   result.id = plugin.id; result.name = plugin.name; result.version = plugin.version;
   console.log(`### ${plugin.name} (${plugin.id}) v${plugin.version}`);
 
@@ -193,7 +198,7 @@ async function run(args) {
     // start-up: some plugins read the setting once, in their constructor.
     const onStorage = new Storage();
     onStorage.set('hideLocked', true);
-    const hidden = await loadPlugin(args.file, onStorage).parseNovel(novelPath);
+    const hidden = await loadPlugin(args.file, onStorage, args.nekori).parseNovel(novelPath);
     const stillLocked = hidden.chapters.filter(c => LOCK.test(c.name)).length;
     result.steps.hiddenChapters = hidden.chapters.length;
     console.log('hideLocked on:', hidden.chapters.length, 'chapters,', stillLocked, 'locked');
@@ -205,6 +210,22 @@ async function run(args) {
 
   const ch = nov.chapters.find(c => !LOCK.test(c.name)) || nov.chapters[0];
   const html = await plugin.parseChapter(ch.path);
+  // A reader placeholder (Fenrir Realm-P in Nekori): the text is read on the
+  // device by the plugin's reader script from the site's own reader page, so
+  // what can be checked here is that page: it exists and holds the reader box
+  // the placeholder names.
+  const holder = cheerio.load(html)('[data-fenrir-page][data-fenrir-uuid]').first();
+  if (args.nekori && holder.length) {
+    const page = holder.attr('data-fenrir-page'), uuid = holder.attr('data-fenrir-uuid');
+    const r = await fetch(page, { headers: { 'User-Agent': UA } });
+    const body = await r.text();
+    console.log('parseChapter:', ch.name, '-> reader placeholder for', page, '(HTTP ' + r.status + ')');
+    if (r.status !== 200) throw new Error('reader page ' + page + ' answered HTTP ' + r.status);
+    if (!body.includes('id="reader-area-' + uuid + '"')) throw new Error('reader page ' + page + ' has no reader box reader-area-' + uuid);
+    result.steps.readerPlaceholder = page;
+    result.ok = true;
+    return result;
+  }
   const txt = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   result.steps.chapterText = txt.length;
   console.log('parseChapter:', ch.name, '->', html.length, 'html /', txt.length, 'text chars');

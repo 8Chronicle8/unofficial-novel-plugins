@@ -5,9 +5,10 @@
 #   ./check.sh --live      also run every LNReader plugin against its live site
 #   ./check.sh --release   offline + live, and a skipped check counts as a failure
 #
-# MIRROR_DATA points at the mirrors (default ../mirror-data); the Fenrir parity
-# test and the mirror verification need it. A check that cannot run says SKIP
-# with the reason, and the verdict counts it.
+# MIRROR_DATA points at the mirrors (default ../mirror-data); the mirror
+# verification needs it. ICON_FONT is the bold font the icons are drawn with
+# (default DejaVuSans-Bold). A check that cannot run says SKIP with the
+# reason, and the verdict counts it.
 set -u
 cd "$(dirname "$0")"
 LIVE=0; RELEASE=0
@@ -43,12 +44,16 @@ for i, p in st.items():
         assert os.path.isfile('repo/' + man[i]['iconUrl'].split('/main/repo/', 1)[1]), i + ': iconUrl points at a missing file'
 "
 
-OFFICIAL_FENRIR="$MIRROR_DATA/lnreader/plugins/.js/src/plugins/english/fenrirrealm.js"
-if [ -f "$OFFICIAL_FENRIR" ]; then
-  step "fenrir token flow + parity" sh -c "cd test && node fenrir_crypto_test.js '$(realpath "$OFFICIAL_FENRIR")'"
+step "Nekori manifest rules" python3 -I tools/check_manifest.py repo/.dist/plugins.min.json
+ICON_FONT=${ICON_FONT:-/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf}
+if [ -f "$ICON_FONT" ]; then
+  step "icons drawn" python3 -I tools/make_icons.py --font "$ICON_FONT" --check
 else
-  skp "fenrir parity: no official plugin at $OFFICIAL_FENRIR"
+  skp "icons drawn: no font at $ICON_FONT (set ICON_FONT)"
 fi
+step "fenrir reader (browser)" sh -c "cd test && node fenrir_reader_test.js ../repo/src/plugins/english/fenrirealm.js ../repo/static/fenrirealm/reader.js"
+step "novelupdates fork = upstream + edits" node tools/make_novelupdates.js build --check
+step "novelupdates offline" sh -c "cd test && node novelupdates_test.js ../repo/src/plugins/english/novelupdatesp.js ../tools/upstream/novelupdates.js"
 for m in lnreader anikku mihon; do
   if [ -d "$MIRROR_DATA/$m" ]; then
     step "mirror $m verifies" python3 -I mirrors/mirror.py verify "$m" --dir "$MIRROR_DATA/$m" --log "logs/check-mirror-$m-verify-run.log"
@@ -61,6 +66,8 @@ if [ "$LIVE" = 1 ]; then
   for f in repo/src/plugins/*/*.js; do
     id=$(basename "$f" .js); extra=""
     grep -q "<private-common>" "$f" && extra="--hide-locked"
+    # A plugin that reads through Nekori's reader runs as Nekori would load it.
+    grep -q "@nekori/" "$f" && extra="$extra --nekori"
     if (cd test && timeout 240 node harness.js "../$f" $extra) > "logs/check-live-$id.log" 2>&1; then
       ok "live $id"
     elif grep -qE "WebView" "logs/check-live-$id.log"; then

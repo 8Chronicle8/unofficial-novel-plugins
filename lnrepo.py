@@ -1883,7 +1883,21 @@ def cmd_build(args):
                  "lang": p["lang"], "version": p["version"],
                  "url": f"{base}/{src_rel}"}
         if not args.no_icons:
+            # Nekori refuses the whole repository when one entry lacks iconUrl,
+            # and LNReader shows a broken image for a missing file.
+            if not os.path.isfile(os.path.join(icons_out, f"{p['id']}.png")):
+                sys.exit(f"No icon for {p['id']} in {icons_out}: run "
+                         "python3 tools/make_icons.py --font <bold .ttf>")
             entry["iconUrl"] = f"{base}/icons/{p['id']}.png"
+        # A reader script or stylesheet the app installs with the plugin
+        # (sources.json gives its path inside repo/). Both apps download it at
+        # install time; Nekori runs it in its reader, LNReader in its own.
+        for key in ("customJS", "customCSS"):
+            if p.get(key):
+                rel = p[key].strip("/")
+                if not os.path.isfile(os.path.join(REPO_DIR, rel)):
+                    sys.exit(f"{p['id']}: {key} {rel} is not in {REPO_DIR}")
+                entry[key] = f"{base}/{rel}"
         index.append(entry)
 
     json.dump(index, open(os.path.join(dist, "plugins.min.json"), "w"),
@@ -1990,7 +2004,8 @@ def main():
         help="path inside the repo where plugins.min.json/plugins/icons live "
              "(e.g. 'repo' if you pushed the whole project folder as-is)")
     b.add_argument("--no-icons", action="store_true",
-                   help="omit iconUrl so a private repo's icons aren't fetched")
+                   help="omit iconUrl so a private repo's icons aren't fetched "
+                        "(Nekori refuses a repository built this way)")
     b.set_defaults(fn=cmd_build)
     l = sub.add_parser("list"); l.set_defaults(fn=cmd_list)
     fl = sub.add_parser("filters"); fl.add_argument("id"); fl.set_defaults(fn=cmd_filters)

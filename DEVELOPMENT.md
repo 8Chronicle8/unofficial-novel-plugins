@@ -5,23 +5,39 @@ maintaining plugins. What changed and when is in CHANGES.md.
 
 ## What this is
 `lnrepo.py` generates LNReader v3 plugins for novel sites and builds the
-repository manifest (`repo/.dist/plugins.min.json`). Plugins are plain
+repository manifest (`repo/.dist/plugins.min.json`). Nekori runs the same
+plugins (its own JS runtime with LNReader's `@libs/*` modules plus `@nekori/*`
+ones) from the same manifest, with stricter manifest rules. Plugins are plain
 JavaScript run by the app, so each file is self-contained; code shared between
 them is either emitted by the generator (`COMMON_HEAD`, the engine templates)
 or synced by `tools/private_common.py`.
 
-## Plugins (13, all checked live on 2026-11-13)
+## Plugins (12)
 Template plugins, re-emitted with `lnrepo.py regen <id>`:
-noicetranslations, wuxiaworldsite (`madara`); dobytranslations,
-primodialtranslation (`lightnovelwp`). Edit the template, not the output.
+noicetranslations (`madara`); dobytranslations, primodialtranslation
+(`lightnovelwp`). Edit the template, not the output.
 
 Hand-written: thesuniscold (`wpblog`, since adapted), taptotale (`universal`),
-penguinsquad, novellunar, noveldex, botitranslation, brightnovels,
-genesistudio, fenrirealm.
+novellunar, noveldex, botitranslation, brightnovels, fenrirealm, curspe.
+
+Made from the official plugin: novelupdatesp, by `tools/make_novelupdates.js`
+(see novelupdates.com below). Edit the script's EDITS, not the output.
 
 ## Shared behaviour
 - **Retry:** every plugin wraps `fetchApi` with up to three attempts on network
-  errors and 5xx (`COMMON_HEAD`).
+  errors and 5xx (`COMMON_HEAD`), except novelupdatesp: in Nekori a request
+  stopped by Cloudflare has already waited up to 30 s for a hidden check that
+  wants a person, and retrying cannot change that.
+- **Icons and the manifest:** Nekori refuses the whole repository when one entry
+  lacks a non-blank `iconUrl` (or id, name, site, lang, version, url). Every
+  plugin gets an icon drawn by `tools/make_icons.py` (initials on a colour from
+  the id; site logos are not ours to redistribute); `lnrepo.py build` stops if
+  one is missing, and `tools/check_manifest.py` holds the built manifest to
+  Nekori's rules (read from `JsPluginManager.decodeRepositoryManifest`).
+- **Reader files:** a plugin's `customJS`/`customCSS` in `sources.json` (paths
+  under `repo/`) become manifest URLs; both apps download them at install.
+  Nekori runs the script once per reader page (after `window.nekori.ready`),
+  LNReader in its own reader. Fenrir's script does nothing outside Nekori.
 - **Hide locked chapters:** `tools/private_common.js` is appended to every plugin
   whose source marks chapters with 🔒. It adds the setting and filters
   `parseNovel` output, reading the setting on each call. `private_common.py
@@ -40,69 +56,65 @@ genesistudio, fenrirealm.
 ### fenrirealm.com
 SvelteKit over a JSON API (`api/new/v2/`). Browse filters that work:
 `sort=popular|latest|updated`, `statuses[]=<status>`, `genres[]=<numeric id>`
-(genre slugs are silently ignored; checked against the result totals).
-Chapters: `series/<slug>/chapters/<chapterSlug>` (with
-`X-Accepts-Encrypted-Content: 3`) returns the chapter's `uuid`, and with a
-reading session the text AES-256-GCM encrypted, split into shuffled fragments
-(`fragmented-v1`/`-v2`), for a token bound to that one chapter (`cid` in the
-token payload). How the site's own reader works (read from its JS, 2026-11-13):
-- the reading session is a cookie the site sets when a person passes its check
-  (Turnstile or Cap); the page never sends a Cookie header itself;
-- `POST /api/read-token {chapter_id}` exchanges the session for a token for
-  that chapter, first without a captcha token; `exchanges_remaining` counts
-  down; when it refuses with `challenge_required` the person must check again;
-- a chapter response may carry the chapter's token in `x-read-token-issued`;
-  if the body cannot be decrypted, the reader mints for that chapter and
-  refetches;
-- the reader renews the session shortly before its token expires.
-The plugin does the same and never sets a Cookie header: LNReader shares the
-WebView's cookies with plugin requests, and an explicit header would replace
-the session the WebView created (the 1.1.0 plugin did exactly that, which is
-why it failed even after a WebView check). It never attempts the check.
-`test/fenrir_crypto_test.js` holds the flow to a fake server built from that
-reader code (session cookie the plugin cannot see; tokens per chapter; three
-ways of handing out the token) and checks decryption against the official
-plugin's `decryptWithToken`. Not provable from here: the live site after a
-real check. Errors end with a `[...]` diagnostic line for that case:
-each request's status, the mint result, and whether the server saw the
-reading cookie (`hasReadCookie` in the server-rendered chapter page). The
-check is Cap (proof of work, served from fenrirealm.com/cap/); the plugin does
-not solve it.
+(genre slugs are silently ignored; checked against the result totals). Chapter
+list: `series/<slug>/chapters` (uuid, slug, price/lock state per chapter).
 
-Device result (2026-11-13, LNReader 2.1.4, Android 17): after passing the check
-in WebView, the plugin's requests carried the session cookie (the server's
-`hasReadCookie` was true) and the site still answered the chapter as locked and
-refused the token exchange. The site sets a visitor cookie `fr_vid` and binds
-reading to IP + visitor; its check also rejects automated browsers ("Blocked by
-instrumentation: automated_browser_detected"). That first reading ("only the browser that
-passed the check is served") was too strong: the official plugin reads some of
-the time. One difference was found: a chapter has three addresses, the one
-this plugin used (`series/<s>/chapters/<c>`), the site reader's
-(`series/<s>/[<volume>/]<number>[.<part>]`) and the official plugin's
-(`chapters/<uuid>`); without a session they answer alike, so which honours a
-session cannot be seen from outside. 1.1.4 tries them in that order and logs
-each. 1.1.5 asks for the token before any chapter request, as the official
-plugin does; chapter ids come from the list stored when the novel is opened.
+**Chapter text (1.2.0, 2026-12-02).** The site gives chapter text only to its
+own reader page, `https://fenrirealm.com/series/<slug>/<chapter slug>` (the
+chapter slug already carries a volume or part: `vol-1/1`, `441-1`). For every
+chapter that page solves a check in the browser (Cap proof of work from
+`/cap/`, or an invisible Turnstile), sends the result as `X-Turnstile-Token`
+with its token request (`POST /api/read-token`), and decrypts what the
+chapter API returns. Without that the token request answers 403
+`challenge_required` and the chapter API `content_format: locked`. Reading is
+bound to IP + visitor cookie (`fr_vid`). A plugin's HTTP requests cannot get
+a token, and 1.1.x tried every order of requests to show it (device results
+2026-11-13/14, LNReader 2.1.4: session cookie seen, token refused; the official
+plugin was refused the same way). Imitating a browser to pass the check is not
+done. So 1.2.0 has the site's page do the reading in a real WebView on the
+device and takes the text it displays:
 
-Device result for 1.1.5 (2026-11-14): `token request HTTP 403 challenge` as the
-very first request, `session cookie seen`, every address locked; the official
-plugin failed the same way at the same time (its owner reports it gets through
-about once a day). So request order was not the cause. What is left between
-the WebView and the app is the client itself, which the site's bot detection
-judges; passing it by disguising the app is not done here. Status: reading in
-the app is unavailable; everything else in the plugin works. Passing the site's bot detection by disguising the app as a browser is
-not done.
+- `readingRoute()`: `@libs/fetch` has `fetchViaWebview` (LNReader since PR
+  #2128, 2026-11-16) → load the page in LNReader's hidden WebView, wait for
+  `#reader-area-<uuid> p:not([aria-hidden])`, clean the box with cheerio.
+  Else `@nekori/pluginMetadata` exists (Nekori; LNReader and Nekori return
+  undefined for an unknown module, a stricter host may throw, so the require is
+  in a try) → return a placeholder `div.fenrir-reader[data-fenrir-page][data-fenrir-uuid]`.
+  Else → an error saying why and to read in WebView.
+- `repo/static/fenrirealm/reader.js` (Nekori's reader runs it): Nekori loads a
+  chapter with `loadDataWithBaseURL(resolveUrl(chapter))`, so the reader page's
+  origin is fenrirealm.com and a same-origin frame of the site's reader page
+  can be read. For each placeholder, one at a time: a sandboxed frame
+  (`allow-scripts allow-same-origin allow-forms`: no top navigation, no
+  popups), poll every 250 ms for visible paragraphs, take them once unchanged
+  for 500 ms, clean (aria-hidden decoys, `.reader-attribution`,
+  `[data-fr-attr]`, "Copy reference:"/"Bookmark:" lines, invisible marks, all
+  attributes but href/src/alt/colspan/rowspan), replace the placeholder,
+  `nekori.layout.reflow(true)`, and re-apply the saved position for the chapter
+  the reader opened (`seekPercent` when paged, scroll otherwise). After 12 s
+  without text the frame is shown so a person can complete what the page asks;
+  after 45 s, a page that left the site, or "Too Many Attempts" shown on the
+  page: an error with Try again. Logs start `[fenrir-reader]`. Cost, measured
+  2026-12-02 on the live reader page (450 elements, desktop Chromium): 1.1 ms
+  per poll while the text is pending; polling stops once a chapter is in.
+- `reader.css` keeps the placeholder taller than the screen while it loads, so
+  Nekori does not mark the chapter read on a loading note.
+- Locked chapters are known from the stored chapter list (refreshed when a
+  chapter is missing or looks locked) and refused with the price.
+- Not provable from here: the site's check inside Nekori's WebView. In
+  "Application network interceptor" mode Nekori fetches the frame's GET
+  requests through OkHttp; if the check fails there, "Network request handling"
+  → Chromium loads them in the WebView itself. Downloads store the placeholder.
+
+`test/fenrir_reader_test.js` runs both routes in Chromium against a local
+stand-in (text after a delay, never, a click-to-pass check, top-navigation and
+popup attempts, an off-site redirect, a rate-limit page, appended chapters,
+saved position) and holds the plugin's cheerio cleaner and the script's DOM
+cleaner to the same output. `harness.js --nekori` checks live that the
+placeholder's page answers 200 and holds `reader-area-<uuid>`.
 
 Library paths stay `series/<slug>` and `series/<slug>/<chapterSlug>`; the
 official plugin's shapes (`<slug>`, `…~~<uuid>`) are accepted too.
-
-### genesistudio.com
-Next.js RSC + Directus (proxied at `/api/directus/...`) + Supabase storage. The
-proxy ignores filter params, so the genre filter and the sorts (newest,
-recently updated, top rated, most rated) run over the full catalogue (about 300
-entries, one request). Novel pages embed `initialChapters` with
-`isPaid/isUnlocked`; paid chapters are marked 🔒 and return a locked notice.
-Chapter text: `GET /api/chapters/<id>/content`; chapter paths carry `::<id>`.
 
 ### noveldex.io
 JSON API: `/api/series?sort=&page=` takes the same filter params as the site's
@@ -112,7 +124,7 @@ chapter list from `chapter/1`'s RSC (`allChapters`). Chapter bodies arrive
 encoded and are decoded in-plugin. HTML routes return 403 to Node's fetch (TLS
 fingerprint) but 200 to curl and the app; the harness only uses the API.
 
-### Madara sites (noicetranslations, wuxiaworldsite)
+### Madara sites (noicetranslations)
 Post-type slug varies (`novel|manga|series|...`): the template probes and
 caches it. Filtered browsing uses the search form
 (`/page/N/?s=&post_type=wp-manga&genre[]=...`). Paid chapters carry
@@ -148,12 +160,6 @@ Its Cloudflare has at times refused the app's TLS fingerprint with no
 challenge; the plugin can route through a user-run proxy (setting "Proxy URL",
 `tools/cf-worker.js`). Direct access worked on 2026-11-13.
 
-### penguin-squad.com
-`/novels` returns the whole catalogue (234) and accepts `genre=<name>`,
-`tag=<name>` (one each), `status=ongoing|completed|dropped`,
-`illustrated=true`, `sort=views|newest` (default updated). Language values
-are not exposed and no guess had an effect, so there is no language filter.
-
 ### taptotale.com
 Each novel is a WordPress category (127, flat, no tags); sorting uses the REST
 API's `orderby=count|name|id`.
@@ -166,9 +172,45 @@ the challenge or block page, so it cannot be checked from a script. The
 plugin reports the challenge and asks for WebView; LNReader then sends the
 clearance cookie with plugin requests.
 
+### curspe.com
+WordPress with the JormunTL theme; its REST API answers 401, so the plugin
+reads HTML (checked 2026-12-02). Browse:
+`/novels/?orderby=&status=&language=&genres=a,b&min_chapters=&pg=N`, 24 per
+page, "No series match these filters" past the end; genres combine as AND.
+Search: `/?s=<term>&post_type=webnovel`, every result on one page.
+Novel page: `h1.wn-title`, `.wn-cover img`, `.wn-synopsis`, `.wn-meta-row`,
+`.wn-genre-list a.wn-genre`; chapters `a.wn-chapter-item[data-locked=0|1]`
+with dates like "Mar 7, 2026" (parsed by hand: `Date.parse` shifts them a day
+in time zones west of UTC). Chapter text `.chapter-content`; a premium chapter
+shows `.locked-chapter-overlay` and is refused with a message.
+
+### novelupdates.com
+Every endpoint (series pages, series-finder, `extnu/<id>/` chapter
+redirects, the chapter-list AJAX) answers scripts with HTTP 403
+`cf-mitigated: challenge` (an interactive Turnstile), so it cannot be run
+live from here. In Nekori a challenge reaches `CloudflareInterceptor`: it
+deletes `cf_clearance`, tries the check in a hidden WebView for up to 30 s,
+and when the check wants a person throws an IOException, which the plugin sees
+as `TypeError: Network request failed`. The official plugin passes that on
+bare (what the person saw). The WebView screen sends the same User-Agent as
+plugin requests and shares the cookie jar, so a check passed there is honoured
+for plugin requests. Novel Updates-P is the official plugin (MIT; converted
+with types removed into `tools/upstream/novelupdates.js`) plus the edits listed
+in `tools/make_novelupdates.js`: every request goes through a wrapper that
+turns a request without an answer into a message naming the site and the
+steps; the Cloudflare page message (LNReader) gets the same steps; a check
+page on a translator site names that site. To take a newer official version:
+rerun the `upstream` step (needs the `typescript` package and an
+lnreader-plugins checkout), then `build`; an edit that no longer matches is
+named and nothing is written. `test/novelupdates_test.js` runs both plugins
+on the same stand-in pages: identical results when pages load, the new
+messages when they do not.
+
 ## Removed sites
-- **curspe.com** (2026-11-13): the server refuses connections from every
-  network tried (no route / connection refused).
+- **genesistudio.com, penguin-squad.com, wuxiaworld.site** (2026-12-02, on the
+  owner's instruction): the official LNReader repository has plugins for them.
+- **curspe.com** was removed on 2026-11-13 (connections refused) and is back
+  since 2026-12-02 (reachable again; new plugin).
 - **zetrotranslation.com** (2026-11-13): retired by its owners; the site points
   to konkon.ink, which the official repository covers (its plugin passes).
 - Earlier: royalroad, novelfull, hangukhub (see git history).
@@ -180,6 +222,12 @@ clearance cookie with plugin requests.
   shims and filter values the app provides; `--hide-locked` and `--filters`
   exercise the settings. A run that ends in a WebView message means the site
   needs a person's check, not that the plugin is broken.
+- `harness.js --nekori` loads a plugin as Nekori would (its `@nekori` modules
+  present); `check.sh --live` passes it to plugins that look for them.
+- `test/fenrir_reader_test.js` (Chromium, local stand-in site) and
+  `test/novelupdates_test.js` (offline, against the official plugin) run in
+  `check.sh`, with `tools/check_manifest.py`, `tools/make_icons.py --check` and
+  `tools/make_novelupdates.js build --check`.
 - `./check.sh` runs every offline check; `--live` adds every plugin;
   `--release` counts a skipped check as a failure.
 

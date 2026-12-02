@@ -1,5 +1,36 @@
 # Changes
 
+## 2026-12-02 — Nekori: icons, Fenrir 1.2.0, Curspe, Novel Updates; three plugins removed
+
+- **Nekori support.** Nekori refused the repository ("plugin entry 0 is missing
+  a nonblank iconUrl"): the manifest was built with `--no-icons`. Every plugin
+  now has an icon drawn by `tools/make_icons.py`, `lnrepo.py build` stops when
+  one is missing, and `tools/check_manifest.py` (in `check.sh`) holds the
+  manifest to Nekori's rules; it fails on the old manifest with Nekori's error.
+  The build emits `customJS`/`customCSS` URLs from `sources.json`.
+- **Fenrir Realm-P 1.2.0.** The token/decryption code is gone: a plugin's
+  requests cannot obtain a reading token (1.1.x, device tests 2026-11-13/14).
+  The site's own reader page now does the reading in a real WebView on the
+  device: LNReader's `fetchViaWebview` where it exists; in Nekori a placeholder
+  that `repo/static/fenrirealm/reader.js` fills from a sandboxed same-origin
+  frame of the reader page; otherwise an error saying why. Locked chapters are
+  refused from the stored chapter list. `test/fenrir_crypto_test.js` (15 519
+  bytes) was replaced by `test/fenrir_reader_test.js` (Chromium, local
+  stand-in site, 18 cases); `harness.js --nekori` checks the reader page live.
+- **Curspe-P 1.1.0** (curspe.com reachable again): browse with sort, status,
+  language, minimum chapters and genres; search; premium chapters marked 🔒
+  and refused with a message; "Hide locked chapters".
+- **Novel Updates-P 1.0.0**: the official plugin 0.9.12 (MIT) with stated
+  edits, made by `tools/make_novelupdates.js`. In Nekori a Cloudflare check
+  surfaced as a bare "Network request failed"; it now says which site stopped
+  the request and how to pass the check in WebView. Offline test against the
+  official plugin (`test/novelupdates_test.js`, 14 cases).
+- **Removed** on the owner's instruction, because the official LNReader
+  repository has them: Penguin Squad-P (`penguinsquad.js`, 10 832 bytes),
+  WuxiaWorld.site-P (`wuxiaworldsite.js`, 15 226 bytes, and
+  `filters/wuxiaworldsite.json`, 5 786 bytes), Genesis Studio-P
+  (`genesistudio.js`, 13 761 bytes). Their files remain in git history.
+
 ## 2026-11-14 — Fenrir: in-app reading unavailable (docs)
 
 1.1.5 on the phone: the token request was refused even as the first request

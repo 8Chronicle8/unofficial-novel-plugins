@@ -5,48 +5,72 @@ generate, test and back them up:
 
 | App | What is here | Add this URL in the app |
 |---|---|---|
-| [LNReader](https://github.com/LNReader/lnreader) | 13 novel-site plugins (`repo/`) | `https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/.dist/plugins.min.json` |
+| [Nekori](https://github.com/Yuneko-dev/Nekori), [LNReader](https://github.com/LNReader/lnreader) | 12 novel-site plugins (`repo/`) | `https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/.dist/plugins.min.json` |
 | [Anikku](https://github.com/komikku-app/anikku) | patched anime extensions (`anikku/`) | `https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/anikku/patched/index.min.json` |
 | LNReader, Anikku, [Mihon](https://github.com/mihonapp/mihon) | mirrors of the official repositories | see [mirrors/README.md](mirrors/README.md) |
 
+- **Nekori:** Settings → Browse → Novel extension repos → add the URL. Nekori
+  refuses a repository if any plugin in it has no icon; `check.sh` holds the
+  manifest to Nekori's rules.
 - **LNReader:** Settings → Repositories → Add (the plugin names end in `-P`, so
   they sit next to the official plugins).
 - **Anikku:** Settings → Browse → Extension repos → Add. Anikku only accepts a
   URL ending in `/index.min.json`; it finds `apk/` and `icon/` next to it.
 
-## LNReader plugins
+## Novel plugins (Nekori and LNReader)
 
 | Plugin | Site | Filters | Hide locked chapters |
 |---|---|---|---|
 | Boti Translation-P | botitranslation.com | sort (popular, translations, words, updated), genre, status | yes |
 | Bright Novels-P | brightnovels.com | sort (trending, newest, updated, title), status, genres, tags (typed) | yes |
+| Curspe-P | curspe.com | sort, status, language, minimum chapters, genres (all of) | yes |
 | Doby Translations-P | dobytranslations.com | genre, type, status, order | – (paid chapters are not listed) |
 | Fenrir Realm-P | fenrirealm.com | sort, status, genres | yes |
-| Genesis Studio-P | genesistudio.com | sort, genres | yes |
 | NovelDex-P | noveldex.io | sort, type, status, origin, genre/tag include+exclude, chapters | yes |
 | Noice Translations-P | noicetranslations.com | genre, status, author, artist, year, adult, order | yes |
+| Novel Updates-P | novelupdates.com | the official plugin's (sort, order, language, type, genres, reading lists, status) | – |
 | Novellunar-P | novellunar.com | sort (ranking, latest) | – |
-| Penguin Squad-P | penguin-squad.com | sort (updated, views, newest), genre, tag, status, illustrated | yes |
 | Primodial Translation-P | primodialtranslation.com | genre, type, status, order | – (paid chapters are not listed) |
 | TapToTale-P | taptotale.com | sort (chapters, title, newest); the site has no genres or tags | – |
 | The Sun Is Cold-P | thesuniscold.translatednovels.com | sort (title); four novels, no genre or status data | – |
-| WuxiaWorld.site-P | wuxiaworld.site | genre, status, author, artist, year, adult, order | yes |
+
+Genesis Studio, Penguin Squad and WuxiaWorld.site were removed on 2026-12-02:
+the official LNReader repository has plugins for them; use those.
+NovelDex-P and Noice Translations-P use the same ids as the official NovelDex
+and Noice Translations plugins, so only one of each pair can be installed.
 
 "Hide locked chapters" is in each plugin's settings. Locked (paid) chapters are
 listed with a 🔒 and are never unlocked: the plugins read only what a site
 serves to any visitor.
 
-Two sites need a one-time check in the app's WebView before they load:
+Sites that need more than a plain request:
 
-- **Fenrir Realm:** browsing, search, library, updates, filters and "Hide
-  locked chapters" work. Reading chapter text in the app does not, as of
-  2026-11-14: after the site's check is passed in WebView, the session reaches
-  the site, but it refuses to issue a reading token to the app's connection,
-  whatever the order of requests and whether or not the reader is signed in.
-  The official plugin is refused the same way (it gets through about once a
-  day). Read Fenrir chapters in WebView; if the site changes this, in-app
-  reading works without an update.
+- **Fenrir Realm** gives chapter text only to its own reader page, which runs
+  the site's check in the browser for every chapter. Fenrir Realm-P has that
+  page do the reading, in a real WebView on your device, and takes the text it
+  shows; nothing is solved or imitated by the plugin.
+  - *Nekori:* chapters open with "Loading this chapter from Fenrir Realm's
+    reader page…" and the text replaces it after a few seconds. Keep **Use
+    plugin custom JavaScript** and **Use plugin custom CSS** on (reader
+    settings; both on by default). If chapters
+    stay on that message, set Settings → Advanced → Novel WebView → **Network
+    request handling** to "Load HTTP and HTTPS resources directly in WebView".
+    If the page wants a person (a visible check or a sign-in), it is shown in
+    the chapter so you can complete it there. A *downloaded* Fenrir chapter
+    holds only that note and loads the text when opened online.
+  - *LNReader:* chapters are read in its hidden WebView when the app has
+    `fetchViaWebview` (added to LNReader on 2026-11-16, after 2.1.4); older versions say
+    so and you read Fenrir chapters in WebView.
+  - Locked (paid) chapters say they are locked; unlock them on the site.
+- **Novel Updates** answers apps with a Cloudflare check. In Nekori that shows
+  up as "Network request failed"; Novel Updates-P says instead what to do:
+  open the novel (or the chapter) in WebView with the globe icon, wait until
+  the Novel Updates page itself shows, tick the box if one appears, then go
+  back and refresh. Signing in to Novel Updates in that WebView may also help. Novel Updates-P is the official plugin with these messages
+  added (MIT, see the file's header); it installs next to the official one.
 - **Novellunar** is behind a Cloudflare check; pass it once in WebView.
+- **Curspe** premium chapters are listed with a 🔒 and say so when opened;
+  unlock them on curspe.com (signed in through WebView), then reload.
 
 Bright Novels can optionally route through a proxy you run
 ([tools/cf-worker.js](tools/cf-worker.js)); set it in the plugin's settings if
@@ -60,14 +84,16 @@ python3 lnrepo.py add <url> --name "Name"       # generate a plugin for a new si
 python3 lnrepo.py filters <id>                  # read a LightNovelWP site's filter form
 python3 lnrepo.py regen <id>                    # re-emit a template plugin
 python3 tools/private_common.py sync            # shared plugin code (hide locked chapters)
-python3 lnrepo.py build --github 8Chronicle8/reader-repos --branch main --subdir repo --no-icons
+python3 tools/make_icons.py --font /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf   # one icon per plugin
+node tools/make_novelupdates.js build            # Novel Updates-P from the official plugin + edits
+python3 lnrepo.py build --github 8Chronicle8/reader-repos --branch main --subdir repo
 ./check.sh --live                               # every check, one verdict
 ```
 
 Run one plugin against its live site:
 
 ```sh
-cd test && node harness.js ../repo/src/plugins/english/<id>.js [search] [--hide-locked] [--filters '<json>']
+cd test && node harness.js ../repo/src/plugins/english/<id>.js [search] [--hide-locked] [--filters '<json>'] [--nekori]
 ```
 
 Notes on each site and the generator are in [DEVELOPMENT.md](DEVELOPMENT.md);
@@ -76,12 +102,14 @@ what changed and why is in [CHANGES.md](CHANGES.md).
 ## Layout
 
 ```
-repo/                 LNReader repository (what the app reads)
-  .dist/              manifest
+repo/                 plugin repository (what Nekori and LNReader read)
+  .dist/              manifest           icons/     plugin icons (drawn by tools/make_icons.py)
   src/plugins/        plugin code        filters/   per-site filter data
+  static/<id>/        reader script/stylesheet a plugin installs with it
 lnrepo.py             plugin generator and manifest builder
-tools/                shared plugin block, filter extraction, proxy Worker, API capture
-test/                 live harness, Fenrir offline tests
+tools/                shared plugin block, icons, manifest check, Novel Updates fork, filter extraction
+  upstream/           the official Novel Updates plugin, converted to JS (MIT)
+test/                 live harness, Fenrir reader test (browser), Novel Updates offline test
 anikku/               Anikku repository (patched/), its build and patches
 mirrors/              mirror tool for the official repositories
 check.sh              all checks

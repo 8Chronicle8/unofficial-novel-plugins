@@ -17,14 +17,6 @@
       "engine": "lightnovelwp"
     },
     {
-      "id": "penguinsquad",
-      "name": "Penguin Squad-P",
-      "site": "https://penguin-squad.com/",
-      "version": "1.1.1",
-      "lang": "English",
-      "engine": "bespoke-nextrsc"
-    },
-    {
       "id": "botitranslation",
       "name": "Boti Translation-P",
       "site": "https://www.botitranslation.com/",
@@ -81,28 +73,31 @@
       "engine": "bespoke-inertia"
     },
     {
-      "id": "wuxiaworldsite",
-      "name": "WuxiaWorld.site-P",
-      "site": "https://wuxiaworld.site/",
-      "version": "1.1.0",
-      "lang": "English",
-      "engine": "madara"
-    },
-    {
-      "id": "genesistudio",
-      "name": "Genesis Studio-P",
-      "site": "https://genesistudio.com/",
-      "version": "1.1.0",
-      "lang": "English",
-      "engine": "bespoke-nextrsc-directus"
-    },
-    {
       "id": "fenrirealm",
       "name": "Fenrir Realm-P",
       "site": "https://fenrirealm.com/",
-      "version": "1.1.5",
+      "version": "1.2.0",
       "lang": "English",
-      "engine": "bespoke-sveltekit-api"
+      "engine": "bespoke-sveltekit-api",
+      "customJS": "static/fenrirealm/reader.js",
+      "customCSS": "static/fenrirealm/reader.css"
+    },
+    {
+      "id": "curspe",
+      "name": "Curspe-P",
+      "site": "https://curspe.com/",
+      "version": "1.1.0",
+      "lang": "English",
+      "engine": "bespoke-wordpress-html"
+    },
+    {
+      "id": "novelupdatesp",
+      "name": "Novel Updates-P",
+      "site": "https://www.novelupdates.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "fork-of-official-lnreader-plugin",
+      "customCSS": "static/novelupdatesp/reader.css"
     }
   ]
 }
