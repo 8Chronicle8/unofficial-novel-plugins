@@ -63,7 +63,7 @@ step "novelupdates offline" sh -c "cd test && node novelupdates_test.js ../repo/
 step "novelscroll + weebsread offline" sh -c "cd test && node sites_test.js ../repo/src/plugins/english/novelscroll.js ../repo/src/plugins/english/weebsread.js"
 step "templates offline" sh -c "cd test && node templates_test.js ../repo/src/plugins/english/noicetranslationsp.js ../repo/src/plugins/english/dobytranslations.js"
 step "patched plugins built from their patches" node tools/make_patched.js build --check
-step "patched plugins offline" sh -c "cd test && node patched_test.js ../repo/src/plugins/english/nightjarreadsp.js ../repo/src/plugins/english/bloodcoretlp.js"
+step "patched plugins offline" sh -c "cd test && node patched_test.js ../repo/src/plugins/english/nightjarreadsp.js ../repo/src/plugins/english/bloodcoretlp.js ../repo/src/plugins/english/royalroadp.js ../repo/src/plugins/english/boonnovelp.js"
 step "wuxiaworldsite offline" sh -c "cd test && node wuxiaworldsite_test.js ../repo/src/plugins/english/wuxiaworldsite.js"
 for m in lnreader anikku mihon; do
   if [ -d "$MIRROR_DATA/$m" ]; then

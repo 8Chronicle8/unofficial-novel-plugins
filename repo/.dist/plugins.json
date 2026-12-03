@@ -163,5 +163,23 @@
     "version": "1.0.0",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/divinedaolibraryp.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/divinedaolibraryp.png"
+  },
+  {
+    "id": "royalroadp",
+    "name": "Royal Road-P",
+    "site": "https://www.royalroad.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/royalroadp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/royalroadp.png"
+  },
+  {
+    "id": "boonnovelp",
+    "name": "BoonNovel-P",
+    "site": "https://reader.boondollars.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/boonnovelp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/boonnovelp.png"
   }
 ]

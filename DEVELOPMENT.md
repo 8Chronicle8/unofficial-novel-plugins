@@ -12,7 +12,7 @@ JavaScript run by the app, so each file is self-contained; code shared between
 them is either emitted by the generator (`COMMON_HEAD`, the engine templates)
 or synced by `tools/private_common.py`.
 
-## Plugins (18)
+## Plugins (20)
 Template plugins, re-emitted with `lnrepo.py regen <id>`:
 noicetranslationsp (`madara`); dobytranslations, primodialtranslation
 (`lightnovelwp`). Edit the template, not the output.
@@ -32,7 +32,7 @@ Made from the official plugin: novelupdatesp, by `tools/make_novelupdates.js`
 (see novelupdates.com below). Edit the script's EDITS, not the output.
 
 Official plugins with small fixes: nightjarreadsp, bloodcoretlp,
-divinedaolibraryp, by `tools/make_patched.js` from `tools/patches/<id>.js`
+divinedaolibraryp, royalroadp, boonnovelp, by `tools/make_patched.js` from `tools/patches/<id>.js`
 (the official source, converted once into `tools/upstream/`, plus named
 edits that must each match exactly once; a template plugin is the official
 `plugins/multisrc/<t>/template.ts` plus its settings, as the official
@@ -332,6 +332,21 @@ Seen 2026-12-03, each a small site change the official plugin missed:
   `browsePage: 'stories'` reads it unchanged (10 stories a page).
 `test/patched_test.js` (offline, in `check.sh`) checks the Nightjar and
 BloodcoreTL fixes; each check fails on the official code.
+
+### royalroad.com, reader.boondollars.com (official plugins Nekori refuses)
+Nekori (js-runtime `normalizePluginNovel`, 0.1.3) treats a plugin that has
+`parsePage` as paged, and then requires `parseNovel` to give a whole
+`totalPages` >= 1 and chapter pages that are whole numbers; otherwise the
+novel fails with "parseNovel returned invalid totalPages undefined for a
+paged plugin" and shows "0 chapters". LNReader accepts a missing
+`totalPages` and uses the chapters from `parseNovel`; it calls `parsePage`
+only to reopen a saved novel with no stored chapters, so the plugins keep it.
+Royal Road-P and BoonNovel-P give `totalPages: 1` (page 1 is the whole
+list). Royal Road's "volume view" setting (marked not recommended) makes
+volume titles the pages: then Royal Road-P gives no `totalPages`, as LNReader
+needs to list the volumes, and Nekori still refuses the novel; leave the
+setting off in Nekori. `test/patched_test.js` applies Nekori's rule.
+
 
 ### wuxiaworld.site
 Rebuilt as a Next.js app (seen 2026-12-03); the old WordPress/Madara pages,

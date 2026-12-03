@@ -1,6 +1,6 @@
 // The fixes in plugins made by tools/make_patched.js, on stand-in pages, offline.
 //
-//   node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js>
+//   node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js>
 //
 // The pages below are made by hand in the shapes the sites served on
 // 2026-12-03 (no text copied from them). Each check is one of the fixes
@@ -10,11 +10,11 @@ const fs = require('fs');
 const assert = require('assert');
 const cheerio = require('cheerio');
 
-const [nightjarFile, bloodcoreFile] = process.argv.slice(2);
-if (!nightjarFile || !bloodcoreFile) { console.error('usage: node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js>'); process.exit(2); }
+const [nightjarFile, bloodcoreFile, royalroadFile, boonFile] = process.argv.slice(2);
+if (!boonFile) { console.error('usage: node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js>'); process.exit(2); }
 const LONG = 'The lanterns along the river had all been lit by the time the boat reached the old stone bridge.';
 
-function load(file, pages) {
+function load(file, pages, settings) {
   const warnings = [];
   const get = url => {
     url = String(url);
@@ -29,6 +29,11 @@ function load(file, pages) {
     },
     '@libs/novelStatus': { NovelStatus: { Unknown: 'Unknown', Ongoing: 'Ongoing', Completed: 'Completed' } },
     '@libs/defaultCover': { defaultCover: 'DEFAULT-COVER' },
+    '@libs/storage': { storage: { get: k => (settings || {})[k], set: () => {} } },
+    '@libs/filterInputs': { FilterTypes: { Picker: 'Picker', CheckboxGroup: 'Checkbox', Switch: 'Switch',
+      ExcludableCheckboxGroup: 'XCheckbox', TextInput: 'Text' } },
+    '@libs/isAbsoluteUrl': { isUrlAbsolute: u => /^https?:\/\//.test(u) },
+    htmlparser2: require('htmlparser2'),
   };
   const exp = {};
   const console_ = Object.assign({}, console, { warn: m => warnings.push(m) });
@@ -97,6 +102,49 @@ function flightPage(rows) {
     let err = null;
     try { await t.plugin.parseChapter('/chapter/chapter-2'); } catch (e) { err = e; }
     assert(err && /no chapter text at \/chapter\/chapter-2/.test(err.message), 'an empty block is still an error');
+  }
+
+  // ------------------------------------------- Royal Road and BoonNovel (Nekori)
+  // Nekori's rule (js-runtime normalizePluginNovel, 0.1.3): a plugin with
+  // parsePage is paged, and its parseNovel must give a whole totalPages >= 1
+  // and chapters whose page, if any, is a whole number.
+  const nekoriAccepts = (plugin, novel) => {
+    if (typeof plugin.parsePage !== 'function') return true;
+    return Number.isInteger(novel.totalPages) && novel.totalPages >= 1 &&
+      novel.chapters.every(c => c.page == null || /^[1-9]\d*$/.test(c.page));
+  };
+  {
+    const site = 'https://www.royalroad.com/';
+    const chapters = [1, 2].map(n => ({ id: n, volumeId: 7, title: 'Chapter ' + n, date: '2026-01-0' + n + 'T00:00:00Z', order: n,
+      url: '/fiction/99/river-lanterns/chapter/' + (100 + n) + '/chapter-' + n }));
+    const page = `<!DOCTYPE html><html><body><h1>River Lanterns</h1><a href="/profile/5">A. Writer</a>
+      <div class="description"><p>A ferryman.</p></div><script>window.chapters = ${JSON.stringify(chapters)};
+      window.volumes = [{"id":7,"title":"Volume One"}];</script></body></html>`;
+    const pages = { [site + 'fiction/99/river-lanterns']: page };
+    let t = load(royalroadFile, pages);
+    let novel = await t.plugin.parseNovel('fiction/99/river-lanterns');
+    assert.deepStrictEqual(novel.chapters.map(c => c.path), ['fiction/99/chapter/101', 'fiction/99/chapter/102']);
+    assert.strictEqual(novel.totalPages, 1, 'one page holding the whole list');
+    assert(nekoriAccepts(t.plugin, novel), 'Nekori accepts the novel');
+    assert.strictEqual((await t.plugin.parsePage('fiction/99/river-lanterns', '1')).chapters.length, 2, 'page 1 is the whole list');
+    // With the volume view setting the pages are volume titles: no totalPages,
+    // so LNReader still lists the volumes.
+    t = load(royalroadFile, pages, { enableVol: true });
+    novel = await t.plugin.parseNovel('fiction/99/river-lanterns');
+    assert.deepStrictEqual(novel.chapters.map(c => c.page), ['Volume One', 'Volume One']);
+    assert.strictEqual(novel.totalPages, undefined);
+  }
+  {
+    const site = 'https://reader.boondollars.com';
+    const t = load(boonFile, {
+      [site + '/api/public/books/12']: JSON.stringify({ id: 12, title: 'River Lanterns', author: 'A. Writer', description: 'A ferryman.',
+        status: 'ongoing', tags: ['Drama'] }),
+      [site + '/api/public/books/12/chapters']: JSON.stringify({ chapters: [{ chapter: 2, title: '' }, { chapter: 1, title: 'The Lantern' }] }),
+    });
+    const novel = await t.plugin.parseNovel('/book/12');
+    assert.deepStrictEqual(novel.chapters.map(c => c.name), ['Chapter 1: The Lantern', 'Chapter 2']);
+    assert.strictEqual(novel.totalPages, 1);
+    assert(nekoriAccepts(t.plugin, novel), 'Nekori accepts the novel');
   }
 
   console.log('patched plugins offline: all checks passed');

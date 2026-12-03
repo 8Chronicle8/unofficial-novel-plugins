@@ -1,5 +1,18 @@
 # Changes
 
+## 2026-12-03 — Royal Road-P, BoonNovel-P: official plugins that open in Nekori
+
+- **Found** testing the official plugins in Nekori on a phone: no Royal Road
+  or BoonNovel novel opens ("0 chapters"); Nekori's log says "parseNovel
+  returned invalid totalPages undefined for a paged plugin". Nekori requires
+  `totalPages` from any plugin with `parsePage`; LNReader does not.
+- **Added** both, built by `tools/make_patched.js`: `parseNovel` gives
+  `totalPages: 1` (Royal Road-P only while its volume view setting is off).
+- **Test:** `test/patched_test.js` applies Nekori's rule; it fails on the
+  official code. BoonNovel-P passes live (1,047 chapters); Royal Road's bot
+  check does not pass from the PC. In Nekori on a phone (2026-12-03) both
+  open novels and read chapters, as do the three plugins below.
+
 ## 2026-12-03 — Nightjar Reads-P, BloodcoreTL-P, Divine Dao Library-P: official plugins with fixes
 
 - **Found** testing every official English plugin: these three sites are up

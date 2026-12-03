@@ -22,6 +22,7 @@ generate, test and back them up:
 | Plugin | Site | Filters | Hide locked chapters |
 |---|---|---|---|
 | BloodcoreTL-P | bloodcoretl.com | none: one novel | – |
+| BoonNovel-P | reader.boondollars.com | none | – |
 | Boti Translation-P | botitranslation.com | sort (popular, translations, words, updated), genre, status | yes |
 | Bright Novels-P | brightnovels.com | sort (trending, newest, updated, title), status, genres, tags (typed) | yes |
 | Curspe-P | curspe.com | sort, status, language, minimum chapters, genres (all of) | yes |
@@ -35,6 +36,7 @@ generate, test and back them up:
 | Novellunar-P | novellunar.com | sort (ranking, latest) | – |
 | NovelScroll-P | novelscroll.com | none: the site lists every novel on one page | – (premium chapters are on Patreon, not listed) |
 | Primodial Translation-P | primodialtranslation.com | genre, type, status, order | – (paid chapters are not listed) |
+| Royal Road-P | www.royalroad.com | the official plugin's (keyword, author, genres, tags, warnings, pages, rating, status, order, type) | – |
 | TapToTale-P | taptotale.com | sort (chapters, title, newest); the site has no genres or tags | – |
 | The Sun Is Cold-P | thesuniscold.translatednovels.com | sort (title); four novels, no genre or status data | – |
 | WeebsRead-P | www.weebsread.com | show: all, featured, translation completed, translation dropped | – |
@@ -47,7 +49,10 @@ and the official plugin no longer reads it (HTTP 404).
 BloodcoreTL-P, Divine Dao Library-P and Nightjar Reads-P are the official
 plugins (or, for Divine Dao Library, the official Fictioneer template) with
 small fixes for site changes made on 2026-12-03, until the official ones are
-fixed; `tools/make_patched.js` builds them from `tools/patches/`.
+fixed. Royal Road-P and BoonNovel-P are the official plugins made to open
+novels in Nekori, which refuses the official ones (see DEVELOPMENT.md);
+in LNReader the official ones work. All five are built by
+`tools/make_patched.js` from `tools/patches/`.
 No plugin here shares its id with an official plugin (`check.sh` checks), so
 each installs next to the official one. NovelDex-P and Noice Translations-P
 had the official ids until 2026-12-02 (now `noveldexp`, `noicetranslationsp`);

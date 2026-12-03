@@ -146,6 +146,22 @@
       "version": "1.0.0",
       "lang": "English",
       "engine": "patched-official-plugin"
+    },
+    {
+      "id": "royalroadp",
+      "name": "Royal Road-P",
+      "site": "https://www.royalroad.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "boonnovelp",
+      "name": "BoonNovel-P",
+      "site": "https://reader.boondollars.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
     }
   ]
 }
