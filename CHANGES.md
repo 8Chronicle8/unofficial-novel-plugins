@@ -1,5 +1,21 @@
 # Changes
 
+## 2026-12-03 — Nekori: KDT Novels, Nekori: Dragonholic: hide locked chapters
+
+- **Owner's request:** a `Nekori:` version of a working official plugin where
+  it adds something (hide locked chapters, all the site's filters, faster
+  loading, clearer errors). Of the 110 official plugins that work in Nekori,
+  these two list paid chapters (🔒) but cannot hide them: KDT Novels (14 of 29
+  in a novel checked), Dragonholic (15 of 25).
+- Both are the official plugin with the repository's "Hide locked chapters"
+  setting. `make_patched.js` now adds the shared block to any built plugin
+  that marks 🔒 chapters, so their patches have no edits.
+- Checked live: with the setting on, KDT Novels lists 15 of 29 chapters and
+  Dragonholic 10 of 25, none locked. KDT's chapter text fails from this
+  machine for the official plugin too ("Reload this page and try again"); it
+  reads on the owner's phone.
+- Checks: 35 pass (the offline test covers both, off and on).
+
 ## 2026-12-03 — A repository for Nekori only, in the lnreader-plugins layout
 
 - **Owner's decision:** this repository hosts only plugins for Nekori: fixed or

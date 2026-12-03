@@ -1,6 +1,7 @@
 // The fixes in plugins made by scripts/make_patched.js, on stand-in pages, offline.
 //
 //   node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js>
+//                        <kdtnovelsp.js> <dragonholicp.js>
 //
 // The pages below are made by hand in the shapes the sites served on
 // 2026-12-03 (no text copied from them). Each check is one of the fixes
@@ -10,8 +11,8 @@ const fs = require('fs');
 const assert = require('assert');
 const cheerio = require('cheerio');
 
-const [nightjarFile, bloodcoreFile, royalroadFile, boonFile] = process.argv.slice(2);
-if (!boonFile) { console.error('usage: node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js>'); process.exit(2); }
+const [nightjarFile, bloodcoreFile, royalroadFile, boonFile, kdtFile, dragonholicFile] = process.argv.slice(2);
+if (!dragonholicFile) { console.error('usage: node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js> <kdtnovelsp.js> <dragonholicp.js>'); process.exit(2); }
 const LONG = 'The lanterns along the river had all been lit by the time the boat reached the old stone bridge.';
 
 function load(file, pages, settings) {
@@ -145,6 +146,45 @@ function flightPage(rows) {
     assert.deepStrictEqual(novel.chapters.map(c => c.name), ['Chapter 1: The Lantern', 'Chapter 2']);
     assert.strictEqual(novel.totalPages, 1);
     assert(nekoriAccepts(t.plugin, novel), 'Nekori accepts the novel');
+  }
+
+  // --------------------------------------- KDT Novels, Dragonholic: hide locked
+  {
+    const site = 'https://kdtnovels.net/';
+    const groups = { groups: [{ label: 'Volume 1', chapters: [
+      { slug: 'river-1', chapter_no: '1', subtitle: 'The Lantern', locked: false },
+      { slug: 'river-2', chapter_no: '2', locked: true },
+      { slug: 'river-3', chapter_no: '3' }] }] };
+    const pages = { [site + 'series/river/']: flightPage('0:{"P":null}\n5:' + JSON.stringify(groups) + '\n')
+      .replace('<body>', '<body><main><h1>River Lanterns</h1></main>') };
+    let t = load(kdtFile, pages);
+    assert.strictEqual(t.plugin.pluginSettings.hideLocked.type, 'Switch', 'the plugin offers the setting');
+    let novel = await t.plugin.parseNovel('series/river/');
+    assert.deepStrictEqual(novel.chapters.map(c => [c.name, c.chapterNumber]),
+      [['Volume 1 · Ch. 1: The Lantern', 1], ['🔒 Volume 1 · Ch. 2', 2], ['Volume 1 · Ch. 3', 3]], 'off: every chapter, locked ones marked');
+    t = load(kdtFile, pages, { hideLocked: true });
+    novel = await t.plugin.parseNovel('series/river/');
+    assert.deepStrictEqual(novel.chapters.map(c => [c.name, c.chapterNumber]),
+      [['Volume 1 · Ch. 1: The Lantern', 1], ['Volume 1 · Ch. 3', 3]], 'on: locked chapters left out, numbers kept');
+  }
+  {
+    const site = 'https://dragonholictranslations.com';
+    const pages = {
+      [site + '/series/river/']: '<!DOCTYPE html><html><body><h1>River Lanterns</h1><script>init({seriesId: 7})</script></body></html>',
+      [site + '/api/chapters?series_id=7&load_all=1&sort_order=asc']: JSON.stringify({ data: { chapters: [
+        { slug: 'c1', heading: 'Chapter 1', chapter_order: 1, is_premium: false },
+        { slug: 'c2', heading: 'Chapter 2', chapter_order: 2, is_premium: true },
+        { slug: 'c3', heading: 'Chapter 3', chapter_order: 3 }] } }),
+    };
+    let t = load(dragonholicFile, pages);
+    assert.strictEqual(t.plugin.pluginSettings.hideLocked.type, 'Switch', 'the plugin offers the setting');
+    let novel = await t.plugin.parseNovel('river');
+    assert.deepStrictEqual(novel.chapters.map(c => [c.name, c.chapterNumber]),
+      [['Chapter 1', 1], ['🔒 Chapter 2', 2], ['Chapter 3', 3]], 'off: every chapter, premium ones marked');
+    t = load(dragonholicFile, pages, { hideLocked: true });
+    novel = await t.plugin.parseNovel('river');
+    assert.deepStrictEqual(novel.chapters.map(c => [c.name, c.chapterNumber]),
+      [['Chapter 1', 1], ['Chapter 3', 3]], 'on: premium chapters left out');
   }
 
   console.log('patched plugins offline: all checks passed');

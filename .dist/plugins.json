@@ -181,5 +181,23 @@
     "version": "1.0.1",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/boonnovelp.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/boonnovelp/icon.png"
+  },
+  {
+    "id": "kdtnovelsp",
+    "name": "Nekori: KDT Novels",
+    "site": "https://kdtnovels.net/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/kdtnovelsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/kdtnovelsp/icon.png"
+  },
+  {
+    "id": "dragonholicp",
+    "name": "Nekori: Dragonholic",
+    "site": "https://dragonholictranslations.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/dragonholicp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/dragonholicp/icon.png"
   }
 ]

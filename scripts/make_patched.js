@@ -180,14 +180,20 @@ function render(p) {
     const settings = { id: p.id, sourceSite: p.multisrc.site, sourceName: p.name, options: p.multisrc.options };
     code = code.replace(/\s*$/, '\n') + `const plugin = new ${p.multisrc.className}(${JSON.stringify(settings)});\nexports.default = plugin;\n`;
   }
+  // A plugin that marks locked chapters (🔒) gets the repository's shared
+  // "Hide locked chapters" block, as every plugin here does
+  // (scripts/private_common.py check holds them to it).
+  const locks = /🔒|\\uD83D\\uDD12/i.test(code);
+  const notes = (p.multisrc ? ['made for ' + p.multisrc.site + ' with the settings ' + JSON.stringify(p.multisrc.options)] : [])
+    .concat(p.edits.map(e => e[0]))
+    .concat(locks ? ['the "Hide locked chapters" setting (scripts/private_common.js)'] : []);
   return `// ${p.name} ${p.version}: the official LNReader ${p.official ? 'plugin' : 'template'} "${officialName}"${p.official ? ' ' + version : ''}
 // (${sourceOf(p)} at commit ${commit}) with these changes:
-${(p.multisrc ? ['made for ' + p.multisrc.site + ' with the settings ' + JSON.stringify(p.multisrc.options)] : [])
-    .concat(p.edits.map(e => e[0])).map(w => '//   - ' + w).join('\n')}
+${notes.map(w => '//   - ' + w).join('\n')}
 // Made by scripts/make_patched.js from scripts/patches/${p.id}.js; edit those, not this file.
 //
 ${commented(MIT, '// ')}
-${code}`;
+${code}${locks ? '\n' + fs.readFileSync(path.join(__dirname, 'private_common.js'), 'utf8') : ''}`;
 }
 function build(ids, check) {
   let stale = 0;

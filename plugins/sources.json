@@ -162,6 +162,22 @@
       "version": "1.0.1",
       "lang": "English",
       "engine": "patched-official-plugin"
+    },
+    {
+      "id": "kdtnovelsp",
+      "name": "Nekori: KDT Novels",
+      "site": "https://kdtnovels.net/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "dragonholicp",
+      "name": "Nekori: Dragonholic",
+      "site": "https://dragonholictranslations.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
     }
   ]
 }
