@@ -1,0 +1,167 @@
+{
+  "plugins": [
+    {
+      "id": "thesuniscold",
+      "name": "Nekori: The Sun Is Cold",
+      "site": "https://thesuniscold.translatednovels.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "wpblog"
+    },
+    {
+      "id": "dobytranslations",
+      "name": "Nekori: Doby Translations",
+      "site": "https://dobytranslations.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "lightnovelwp"
+    },
+    {
+      "id": "botitranslation",
+      "name": "Nekori: Boti Translation",
+      "site": "https://www.botitranslation.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "bespoke-storywave"
+    },
+    {
+      "id": "noicetranslationsp",
+      "name": "Nekori: Noice Translations",
+      "site": "https://noicetranslations.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "madara"
+    },
+    {
+      "id": "primodialtranslation",
+      "name": "Nekori: Primodial Translation",
+      "site": "https://primodialtranslation.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "lightnovelwp"
+    },
+    {
+      "id": "taptotale",
+      "name": "Nekori: TapToTale",
+      "site": "https://taptotale.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "universal"
+    },
+    {
+      "id": "novellunar",
+      "name": "Nekori: Novellunar",
+      "site": "https://novellunar.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "bespoke-nextrsc"
+    },
+    {
+      "id": "noveldexp",
+      "name": "Nekori: NovelDex",
+      "site": "https://noveldex.io/",
+      "version": "1.1.1",
+      "lang": "English",
+      "engine": "bespoke-nextrsc-xor"
+    },
+    {
+      "id": "brightnovels",
+      "name": "Nekori: Bright Novels",
+      "site": "https://brightnovels.com/",
+      "version": "1.1.2",
+      "lang": "English",
+      "engine": "bespoke-inertia"
+    },
+    {
+      "id": "fenrirealm",
+      "name": "Nekori: Fenrir Realm",
+      "site": "https://fenrirealm.com/",
+      "version": "1.2.2",
+      "lang": "English",
+      "engine": "bespoke-sveltekit-api",
+      "customJS": "public/static/src/en/fenrirealm/reader.js",
+      "customCSS": "public/static/src/en/fenrirealm/reader.css"
+    },
+    {
+      "id": "curspe",
+      "name": "Nekori: Curspe",
+      "site": "https://curspe.com/",
+      "version": "1.1.1",
+      "lang": "English",
+      "engine": "bespoke-wordpress-html"
+    },
+    {
+      "id": "novelscroll",
+      "name": "Nekori: NovelScroll",
+      "site": "https://novelscroll.com/",
+      "version": "1.0.1",
+      "lang": "English",
+      "engine": "bespoke-wordpress-html"
+    },
+    {
+      "id": "weebsread",
+      "name": "Nekori: WeebsRead",
+      "site": "https://www.weebsread.com/",
+      "version": "1.0.1",
+      "lang": "English",
+      "engine": "bespoke-blogger-feed"
+    },
+    {
+      "id": "novelupdatesp",
+      "name": "Nekori: Novel Updates",
+      "site": "https://www.novelupdates.com/",
+      "version": "1.0.2",
+      "lang": "English",
+      "engine": "fork-of-official-lnreader-plugin",
+      "customCSS": "public/static/src/en/novelupdatesp/reader.css"
+    },
+    {
+      "id": "wuxiaworldsite",
+      "name": "Nekori: WuxiaWorld.Site",
+      "site": "https://wuxiaworld.site/",
+      "version": "2.0.1",
+      "lang": "English",
+      "engine": "bespoke-nextjs"
+    },
+    {
+      "id": "nightjarreadsp",
+      "name": "Nekori: Nightjar Reads",
+      "site": "https://nightjarreads.com/",
+      "version": "1.0.1",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "bloodcoretlp",
+      "name": "Nekori: BloodcoreTL",
+      "site": "https://bloodcoretl.com/",
+      "version": "1.0.1",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "divinedaolibraryp",
+      "name": "Nekori: Divine Dao Library",
+      "site": "https://www.divinedaolibrary.com/",
+      "version": "1.0.1",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "royalroadp",
+      "name": "Nekori: Royal Road",
+      "site": "https://www.royalroad.com/",
+      "version": "1.0.1",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "boonnovelp",
+      "name": "Nekori: BoonNovel",
+      "site": "https://reader.boondollars.com/",
+      "version": "1.0.1",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    }
+  ]
+}

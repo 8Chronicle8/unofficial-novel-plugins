@@ -1,11 +1,11 @@
-// The fixes in plugins made by tools/make_patched.js, on stand-in pages, offline.
+// The fixes in plugins made by scripts/make_patched.js, on stand-in pages, offline.
 //
 //   node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js>
 //
 // The pages below are made by hand in the shapes the sites served on
 // 2026-12-03 (no text copied from them). Each check is one of the fixes
-// listed in tools/patches/; run against the official plugins
-// (tools/upstream/*.js) every one of them fails.
+// listed in scripts/patches/; run against the official plugins
+// (scripts/upstream/*.js) every one of them fails.
 const fs = require('fs');
 const assert = require('assert');
 const cheerio = require('cheerio');

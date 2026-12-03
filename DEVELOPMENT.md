@@ -4,43 +4,50 @@ How each supported site delivers its data, and what to remember when adding or
 maintaining plugins. What changed and when is in CHANGES.md.
 
 ## What this is
-`lnrepo.py` generates LNReader v3 plugins for novel sites and builds the
-repository manifest (`repo/.dist/plugins.min.json`). Nekori runs the same
-plugins (its own JS runtime with LNReader's `@libs/*` modules plus `@nekori/*`
-ones) from the same manifest, with stricter manifest rules. Plugins are plain
-JavaScript run by the app, so each file is self-contained; code shared between
-them is either emitted by the generator (`COMMON_HEAD`, the engine templates)
-or synced by `tools/private_common.py`.
+A repository of novel plugins for Nekori. Plugins use the LNReader plugin API
+(CommonJS, `@libs/*` modules), which Nekori runs in its own JS runtime with
+extra `@nekori/*` modules and stricter rules; the layout follows the official
+lnreader-plugins repository (`plugins/<language>/`, `public/static/src/<code>/<id>/`,
+`.dist/`). `scripts/lnrepo.py` generates plugins for new sites and builds the
+manifest (`.dist/plugins.min.json`). Plugins are plain JavaScript run by the
+app, so each file is self-contained; code shared between them is either
+emitted by the generator (`COMMON_HEAD`, the engine templates) or synced by
+`scripts/private_common.py`.
 
 ## Plugins (20)
-Template plugins, re-emitted with `lnrepo.py regen <id>`:
+Every plugin is named `Nekori: <site>` (`plugins/sources.json` holds the
+names; `lnrepo.py build` writes each into its plugin file). A plugin's code
+changes get a new version, or Nekori keeps the old copy.
+
+Template plugins, re-emitted with `scripts/lnrepo.py regen <id>`:
 noicetranslationsp (`madara`); dobytranslations, primodialtranslation
-(`lightnovelwp`). Edit the template, not the output.
+(`lightnovelwp`). Edit the template, not the output. thesuniscold was made
+from the `wpblog` template and adapted by hand: do not regen it.
 
-Hand-written: thesuniscold (`wpblog`, since adapted), taptotale (`universal`),
-novellunar, noveldexp, botitranslation, brightnovels, fenrirealm, curspe,
-novelscroll, weebsread, wuxiaworldsite.
+Hand-written: thesuniscold, taptotale (`universal`, since adapted), novellunar,
+noveldexp, botitranslation, brightnovels, fenrirealm, curspe, novelscroll,
+weebsread, wuxiaworldsite.
 
-**Ids:** an app holds one plugin per id, so an id must differ from every
+**Ids:** Nekori holds one plugin per id, so an id must differ from every
 official plugin's (`check_manifest.py --official`, run by `check.sh` against
-the mirrored official manifest). The convention is the site's name plus `p`
+a copy of the official manifest). The convention is the site's name plus `p`
 when the plain name is taken. Changing an id detaches novels already in a
 library (they are keyed by plugin id and path), so it is done only when needed
 and users migrate.
 
-Made from the official plugin: novelupdatesp, by `tools/make_novelupdates.js`
+Made from the official plugin: novelupdatesp, by `scripts/make_novelupdates.js`
 (see novelupdates.com below). Edit the script's EDITS, not the output.
 
 Official plugins with small fixes: nightjarreadsp, bloodcoretlp,
-divinedaolibraryp, royalroadp, boonnovelp, by `tools/make_patched.js` from `tools/patches/<id>.js`
-(the official source, converted once into `tools/upstream/`, plus named
-edits that must each match exactly once; a template plugin is the official
-`plugins/multisrc/<t>/template.ts` plus its settings, as the official
-generator makes it). Edit the patch, not the output; `check.sh` runs
-`make_patched.js build --check`. To take a newer official version, rerun
-`upstream` for the patch (needs the typescript package and an lnreader-plugins
-checkout, `--commit` its hash), then `build`. When the official plugin is
-fixed, the -P plugin is removed.
+divinedaolibraryp, royalroadp, boonnovelp, by `scripts/make_patched.js` from
+`scripts/patches/<id>.js` (the official source, converted once into
+`scripts/upstream/`, plus named edits that must each match exactly once; a
+template plugin is the official `plugins/multisrc/<t>/template.ts` plus its
+settings, as the official generator makes it). Edit the patch, not the output;
+`check.sh` runs `make_patched.js build --check`. To take a newer official
+version, rerun `upstream` for the patch (needs the typescript package and an
+lnreader-plugins checkout, `--commit` its hash), then `build`. When the
+official plugin works in Nekori again, the fixed copy is removed.
 
 ## Shared behaviour
 - **Retry:** every plugin wraps `fetchApi` with up to three attempts on network
@@ -49,23 +56,24 @@ fixed, the -P plugin is removed.
   wants a person, and retrying cannot change that.
 - **Icons and the manifest:** Nekori refuses the whole repository when one entry
   lacks a non-blank `iconUrl` (or id, name, site, lang, version, url). Every
-  plugin gets an icon drawn by `tools/make_icons.py` (initials on a colour from
-  the id; site logos are not ours to redistribute); `lnrepo.py build` stops if
-  one is missing, and `tools/check_manifest.py` holds the built manifest to
+  plugin gets an icon drawn by `scripts/make_icons.py` (initials of the site
+  name on a colour from the id; site logos are not ours to redistribute) at
+  `public/static/src/<code>/<id>/icon.png`; `lnrepo.py build` stops if
+  one is missing, and `scripts/check_manifest.py` holds the built manifest to
   Nekori's rules (read from `JsPluginManager.decodeRepositoryManifest`).
 - **Reader files:** a plugin's `customJS`/`customCSS` in `sources.json` (paths
-  under `repo/`) become manifest URLs; both apps download them at install.
-  Nekori runs the script once per reader page (after `window.nekori.ready`),
-  LNReader in its own reader. Fenrir's script does nothing outside Nekori.
-- **Hide locked chapters:** `tools/private_common.js` is appended to every plugin
+  in the repository, under `public/static/src/<code>/<id>/`) become manifest
+  URLs; Nekori downloads them at install and runs the script once per reader
+  page (after `window.nekori.ready`).
+- **Hide locked chapters:** `scripts/private_common.js` is appended to every plugin
   whose source marks chapters with 🔒. It adds the setting and filters
   `parseNovel` output, reading the setting on each call. `private_common.py
   check` (part of `check.sh`) fails if a copy drifts, is missing where a plugin
   marks locks, or is present where it does not.
-- **Filters** come from data with a stated source: `repo/filters/<id>.json` for
+- **Filters** come from data with a stated source: `plugins/filters/<id>.json` for
   template plugins (`source` names where each list was read), and inline,
   with the same note, in hand-written plugins. Madara lists are read from the
-  official plugin with `tools/official_filters.js`; LightNovelWP lists from the
+  official plugin with `scripts/official_filters.js`; LightNovelWP lists from the
   site's own `/series/` form with `lnrepo.py filters <id>`.
 - **A failure says why.** A Cloudflare page, a captcha requirement or an HTTP
   error is raised with a message for the user, never returned as an empty list.
@@ -73,7 +81,7 @@ fixed, the -P plugin is removed.
   which raise HTTP 429 ("limiting requests"), a Cloudflare check and any other
   HTTP error with the site's name; Nekori would otherwise show "No results
   found". Found 2026-12-03: noicetranslations.com answered HTTP 429 to this
-  connection after a day of testing, and Noice Translations-P 1.1.0 showed an
+  connection after a day of testing, and Noice Translations-P 1.1.0 (now Nekori: Noice Translations) showed an
   empty list. A 404 past the last page of a list or of search results is the
   end of the list. Madara's two chapter-list requests: a client error means
   the site lacks that one (logged, the other is tried); a refusal, server error
@@ -118,7 +126,7 @@ device and takes the text it displays:
   undefined for an unknown module, a stricter host may throw, so the require is
   in a try) → return a placeholder `div.fenrir-reader[data-fenrir-page][data-fenrir-uuid]`.
   Else → an error saying why and to read in WebView.
-- `repo/static/fenrirealm/reader.js` (Nekori's reader runs it): Nekori loads a
+- `public/static/src/en/fenrirealm/reader.js` (Nekori's reader runs it): Nekori loads a
   chapter with `loadDataWithBaseURL(resolveUrl(chapter))`, so the reader page's
   origin is fenrirealm.com and a same-origin frame of the site's reader page
   can be read. For each placeholder, one at a time: a sandboxed frame
@@ -248,7 +256,7 @@ drop `/` and apostrophes (`College/University` -> `collegeuniversity`); the
 plugin's conversion matches all 758 site tags.
 Its Cloudflare has at times refused the app's TLS fingerprint with no
 challenge; the plugin can route through a user-run proxy (setting "Proxy URL",
-`tools/cf-worker.js`). Direct access worked on 2026-11-13.
+`scripts/cf-worker.js`). Direct access worked on 2026-11-13.
 
 ### taptotale.com
 Each novel is a WordPress category (127, flat, no tags); sorting uses the REST
@@ -278,7 +286,7 @@ shows `.locked-chapter-overlay` and is refused with a message.
 WordPress (GeneratePress) on WordPress.com hosting (read 2026-12-02). Every
 client whose User-Agent names a browser gets HTTP 403 with a "Checking your
 browser..." page that needs JavaScript; other clients get the pages. So the
-plugin sends its own User-Agent (`NovelScroll-P/<version> (...; +<repo>)`);
+plugin sends its own User-Agent (`Nekori-NovelScroll/<version> (...; +<repo>)`);
 both apps merge plugin headers over their defaults (`{...defaults,
 ...init.headers}` in `@libs/fetch`), and Nekori's `UserAgentInterceptor` keeps
 a non-empty one. Checked in both apps on the emulator. The uploads answer
@@ -341,9 +349,9 @@ novel fails with "parseNovel returned invalid totalPages undefined for a
 paged plugin" and shows "0 chapters". LNReader accepts a missing
 `totalPages` and uses the chapters from `parseNovel`; it calls `parsePage`
 only to reopen a saved novel with no stored chapters, so the plugins keep it.
-Royal Road-P and BoonNovel-P give `totalPages: 1` (page 1 is the whole
+Nekori: Royal Road and Nekori: BoonNovel give `totalPages: 1` (page 1 is the whole
 list). Royal Road's "volume view" setting (marked not recommended) makes
-volume titles the pages: then Royal Road-P gives no `totalPages`, as LNReader
+volume titles the pages: then Nekori: Royal Road gives no `totalPages`, as LNReader
 needs to list the volumes, and Nekori still refuses the novel; leave the
 setting off in Nekori. `test/patched_test.js` applies Nekori's rule.
 
@@ -414,9 +422,9 @@ Found 2026-12-02:
   "Cloudflare pass no before, no after; signed in no". Nekori's log shows its
   hidden WebView loading the Turnstile. Nekori 0.1.3 is still installed there.
 
-Novel Updates-P is the official plugin (MIT; converted
-with types removed into `tools/upstream/novelupdates.js`) plus the edits listed
-in `tools/make_novelupdates.js`. Every request goes through a wrapper. In
+Nekori: Novel Updates is the official plugin (MIT; converted
+with types removed into `scripts/upstream/novelupdates.js`) plus the edits listed
+in `scripts/make_novelupdates.js`. Every request goes through a wrapper. In
 Nekori (where `@nekori/cookie` exists) it reads the names of Nekori's cookies
 for novelupdates.com before each request and again after a failure (values
 are never read out), and a request without an answer becomes a message saying
@@ -436,7 +444,7 @@ messages when they do not.
 - **genesistudio.com, penguin-squad.com** (2026-12-02, on the owner's
   instruction): the official LNReader repository has plugins for them.
 - **wuxiaworld.site** was removed on 2026-12-02 for the same reason and is back
-  since 2026-12-03 (WuxiaWorld.Site-P 2.0.0, same id): the site was rebuilt and
+  since 2026-12-03 (2.0.0, same id): the site was rebuilt and
   the official plugin gets HTTP 404 from it.
 - **curspe.com** was removed on 2026-11-13 (connections refused) and is back
   since 2026-12-02 (reachable again; new plugin).
@@ -453,13 +461,18 @@ messages when they do not.
   needs a person's check, not that the plugin is broken.
 - `harness.js --nekori` loads a plugin as Nekori would (its `@nekori` modules
   present); `check.sh --live` passes it to plugins that look for them.
-- `test/fenrir_reader_test.js` (Chromium, local stand-in site),
-  `test/novelupdates_test.js` (offline, against the official plugin),
-  `test/sites_test.js` (NovelScroll-P, WeebsRead-P), `test/templates_test.js`
-  (the Madara and LightNovelWP templates) and
-  `test/wuxiaworldsite_test.js` (stand-in pages, offline) and
-  `test/patched_test.js` (the patched official plugins) run in `check.sh`, with `tools/check_manifest.py`, `tools/make_icons.py --check` and
-  `tools/make_novelupdates.js build --check`.
+- Run by `check.sh`: `test/fenrir_reader_test.js` (Chromium, local stand-in
+  site), `test/novelupdates_test.js` (offline, against the official plugin),
+  `test/sites_test.js` (NovelScroll, WeebsRead), `test/templates_test.js` (the
+  Madara and LightNovelWP templates), `test/wuxiaworldsite_test.js` (stand-in
+  pages, offline), `test/patched_test.js` (the fixed official plugins, and
+  Nekori's paged-plugin rule), `scripts/check_manifest.py`,
+  `scripts/make_icons.py --check`, `scripts/make_novelupdates.js build --check`
+  and `scripts/make_patched.js build --check`.
+- Node is not Nekori. Before a plugin counts as working it is opened in Nekori
+  on a phone: browse, open a novel, read a chapter. Nekori's rules that LNReader
+  lacks (a paged plugin's `totalPages`, a whole manifest refused for one bad
+  entry) show only there.
 - `./check.sh` runs every offline check; `--live` adds every plugin;
   `--release` counts a skipped check as a failure.
 

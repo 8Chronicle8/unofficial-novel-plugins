@@ -1,4 +1,4 @@
-// WuxiaWorld.Site-P on stand-in pages, offline.
+// Nekori: WuxiaWorld.Site on stand-in pages, offline.
 //
 //   node wuxiaworldsite_test.js <wuxiaworldsite.js>
 //
@@ -184,7 +184,7 @@ function route(opts = {}) {
   assert.deepStrictEqual(t.requests.slice(1).sort(), [SITE + 'novel/river-lanterns/chapters',
     SITE + 'novel/river-lanterns/chapters?page=2', SITE + 'novel/river-lanterns/chapters?page=3'].sort());
 
-  // Old library paths (WuxiaWorld.site-P 1.x) keep working.
+  // Old library paths (1.x, when it was WuxiaWorld.site-P) keep working.
   assert.strictEqual((await t.plugin.parseNovel('/novel/river-lanterns/')).path, 'novel/river-lanterns');
   assert.strictEqual(t.plugin.resolveUrl('novel/river-lanterns/chapter-2/'), SITE + 'novel/river-lanterns/chapter-2');
 

@@ -1,4 +1,4 @@
-// Novel Updates-P against the official plugin it is made from, offline.
+// Nekori: Novel Updates against the official plugin it is made from, offline.
 //
 //   node novelupdates_test.js <novelupdatesp.js> <upstream novelupdates.js>
 //
@@ -13,7 +13,7 @@
 // plugin runs as in LNReader. With removeOnFail the jar acts like Nekori's
 // Cloudflare handler, which deletes cf_clearance when it sees a challenge.
 // With working pages both plugins must return the same results; when
-// requests fail, Novel Updates-P must say what happened and what to do.
+// requests fail, Nekori: Novel Updates must say what happened and what to do.
 const fs = require('fs');
 const assert = require('assert');
 const cheerio = require('cheerio');
@@ -151,7 +151,7 @@ async function main() {
   await test('identity: own id, name and version; the official ones are not reused', async () => {
     const { plugin } = load(forkFile, 'ok');
     assert.strictEqual(plugin.id, 'novelupdatesp');
-    assert.strictEqual(plugin.name, 'Novel Updates-P');
+    assert.strictEqual(plugin.name, 'Nekori: Novel Updates');
     assert.match(plugin.version, /^\d+\.\d+\.\d+$/);
     assert.strictEqual(plugin.site, NU);
     assert.strictEqual(load(upstreamFile, 'ok').plugin.id, 'novelupdates');

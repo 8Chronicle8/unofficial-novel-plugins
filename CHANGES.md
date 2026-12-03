@@ -1,5 +1,29 @@
 # Changes
 
+## 2026-12-03 — A repository for Nekori only, in the lnreader-plugins layout
+
+- **Owner's decision:** this repository hosts only plugins for Nekori: fixed or
+  improved versions of official LNReader plugins, and plugins for sites the
+  official repository does not have.
+- **Renamed** every plugin from `<site>-P` to `Nekori: <site>`; ids are
+  unchanged, so installed plugins and saved novels stay attached. Every
+  version is raised one step (the name and icon path changed in each file),
+  so Nekori offers the update. NovelScroll's User-Agent is now
+  `Nekori-NovelScroll/<version>`.
+- **New layout**, as in lnreader-plugins: plugin code in `plugins/english/`,
+  icons in `public/static/src/en/<id>/icon.png` (each plugin's `icon` names
+  that path, as the official plugins do), reader files beside them,
+  `plugins/sources.json` and `plugins/filters/`, the manifest in `.dist/`, the
+  tools in `scripts/`. **The manifest URL changed** to
+  `https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/.dist/plugins.min.json`;
+  remove the old repository in Nekori and add this one.
+- **Removed:** the Anikku extensions (`anikku/`) and the mirror tool
+  (`mirrors/`), with the `mirror-lnreader`, `mirror-anikku` and `mirror-mihon`
+  branches: the owner keeps local copies of the official repositories. The
+  build no longer empties a "legacy" plugin folder, which would now have been
+  `plugins/`.
+- **Checks:** 33 pass (the four mirror checks are gone with the mirrors).
+
 ## 2026-12-03 — Royal Road-P, BoonNovel-P: official plugins that open in Nekori
 
 - **Found** testing the official plugins in Nekori on a phone: no Royal Road

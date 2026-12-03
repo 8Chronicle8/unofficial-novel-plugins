@@ -6,8 +6,8 @@ test/node_modules/
 __pycache__/
 *.pyc
 
-# Playwright network-capture dumps (tools/*.py write these)
-tools/*.json
+# Playwright network-capture dumps (scripts/capture_api.py writes these)
+scripts/*.json
 
 # Local env / archives
 .env

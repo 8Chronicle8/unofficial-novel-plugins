@@ -3,7 +3,7 @@
 //   node templates_test.js <madara plugin.js> <lightnovelwp plugin.js>
 //
 // check.sh passes noicetranslationsp.js and dobytranslations.js, which
-// `lnrepo.py regen` emits from the two templates. What this pins down: a
+// `scripts/lnrepo.py regen` emits from the two templates. What this pins down: a
 // site's refusal (rate limit, Cloudflare check, HTTP error) is raised with its
 // reason instead of being read as an empty list; the Madara listing base is
 // found and kept; the end of a list or of search results is an empty page;

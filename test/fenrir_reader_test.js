@@ -1,4 +1,4 @@
-// Fenrir Realm-P chapter reading, end to end in a real browser engine, against a
+// Nekori: Fenrir Realm chapter reading, end to end in a real browser engine, against a
 // local stand-in for fenrirealm.com.
 //
 //   node fenrir_reader_test.js <plugin.js> <reader.js>
