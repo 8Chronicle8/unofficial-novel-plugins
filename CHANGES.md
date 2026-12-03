@@ -1,5 +1,17 @@
 # Changes
 
+## 2026-12-03 — Nekori: Indra Translations, Nekori: We Tried TLS: hide locked chapters
+
+- Two more official plugins that mark locked chapters (🔒) but cannot hide
+  them. Checked live over 8 popular novels each: Indra Translations has 9 to
+  25 locked chapters in 6 of them, We Tried TLS 2 to 50 in 5; with the setting
+  on, every locked chapter is gone and the rest stay.
+- Not made: Wuxia World (marks locked chapters, but none of its 8 most
+  popular novels has one, so the setting could not be shown to do anything);
+  Cherry Mist Cafe, Kay's Translations, NovelCool and Novelonomicon (they
+  already leave locked chapters out).
+- Checks: 37 pass.
+
 ## 2026-12-03 — Nekori: KDT Novels, Nekori: Dragonholic: hide locked chapters
 
 - **Owner's request:** a `Nekori:` version of a working official plugin where

@@ -199,5 +199,23 @@
     "version": "1.0.0",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/dragonholicp.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/dragonholicp/icon.png"
+  },
+  {
+    "id": "indratranslationsp",
+    "name": "Nekori: Indra Translations",
+    "site": "https://indratranslations.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/indratranslationsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/indratranslationsp/icon.png"
+  },
+  {
+    "id": "wetriedtlsp",
+    "name": "Nekori: We Tried TLS",
+    "site": "https://wetriedtls.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/wetriedtlsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/wetriedtlsp/icon.png"
   }
 ]

@@ -178,6 +178,22 @@
       "version": "1.0.0",
       "lang": "English",
       "engine": "patched-official-plugin"
+    },
+    {
+      "id": "indratranslationsp",
+      "name": "Nekori: Indra Translations",
+      "site": "https://indratranslations.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "wetriedtlsp",
+      "name": "Nekori: We Tried TLS",
+      "site": "https://wetriedtls.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
     }
   ]
 }

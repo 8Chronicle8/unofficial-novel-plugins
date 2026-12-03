@@ -32,11 +32,13 @@ against the site today, or lacks what these add.
 | Nekori: Dragonholic | dragonholictranslations.com | "Hide locked chapters": the official plugin marks premium chapters but cannot hide them | none |
 | Nekori: Fenrir Realm | fenrirealm.com | own plugin: chapters are read through the site's own reader page, hide locked chapters | sort, status, genres |
 | Nekori: NovelDex | noveldex.io | own plugin: the site's JSON API with every browse filter, hide locked chapters | sort, type, status, origin, genre/tag include+exclude, chapters |
+| Nekori: Indra Translations | indratranslations.com | "Hide locked chapters": the official plugin marks locked chapters but cannot hide them | the official plugin's |
 | Nekori: KDT Novels | kdtnovels.net | "Hide locked chapters": the official plugin marks paid chapters but cannot hide them | the official plugin's |
 | Nekori: Nightjar Reads | nightjarreads.com | the site's new chapter format; free chapters no longer taken for locked | none: 18 novels |
 | Nekori: Noice Translations | noicetranslations.com | own plugin (Madara template): filters, hide locked chapters, says why a list is empty | genre, status, author, artist, year, adult, order |
 | Nekori: Novel Updates | novelupdates.com | says what Nekori's Cloudflare cookies show (see below) | the official plugin's |
 | Nekori: Royal Road | www.royalroad.com | Nekori refused every novel (see below) | the official plugin's |
+| Nekori: We Tried TLS | wetriedtls.com | "Hide locked chapters": the official plugin marks paid chapters but cannot hide them | the official plugin's |
 | Nekori: WuxiaWorld.Site | wuxiaworld.site | rewritten for the rebuilt site | sort, status, type, original language, genres |
 
 ## Plugins not in the official repository
@@ -56,8 +58,8 @@ against the site today, or lacks what these add.
 
 "Hide locked chapters" is in each plugin's settings. Locked (paid) chapters are
 listed with a 🔒 and are never unlocked: the plugins read only what a site
-serves to any visitor. Fenrir Realm, NovelDex, Noice Translations, KDT Novels and
-Dragonholic have the setting too.
+serves to any visitor. Fenrir Realm, NovelDex, Noice Translations, Dragonholic, Indra
+Translations, KDT Novels and We Tried TLS have the setting too.
 
 ## Notes on some sites
 
