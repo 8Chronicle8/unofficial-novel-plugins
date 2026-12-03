@@ -37,7 +37,7 @@ var Plugin = /** @class */ (function () {
     this.id = 'botitranslation';
     this.name = 'Boti Translation (LNReader and Nekori)';
     this.site = 'https://www.botitranslation.com/';
-    this.version = '1.1.3';
+    this.version = '1.1.4';
     this.icon = 'src/en/botitranslation/icon.png';
     // Sorts are the site's own ranking lists; genre ids and names as the API
     // reports them (2026-11-13); status 1 = ongoing, 2 = completed.
@@ -159,7 +159,8 @@ var Plugin = /** @class */ (function () {
       if (!cr || cr.code !== 0 || !cr.data || !cr.data.list) break;
       totalPages = cr.data.totalPages || 1;
       cr.data.list.forEach(function (c) {
-        var locked = c.paywallStatus && c.paywallStatus !== 'free';
+        // Sold ("charge") and not bought; "free" and "1" chapters come whole.
+        var locked = c.paywallStatus === 'charge' && !c.paid;
         chapters.push({
           name: (locked ? '\uD83D\uDD12 ' : '') + c.title,
           path: id + '/' + c.id,
@@ -191,8 +192,8 @@ var Plugin = /** @class */ (function () {
     var res = await api('/content/chapters/' + id);
     if (!res || !res.data) return '';
     var d = res.data;
-    if (!d.content) {
-      // Paywalled/unpurchased chapters return no content.
+    if (!d.content || (d.paywallStatus === 'charge' && !d.paid)) {
+      // A sold chapter not bought comes as a preview of about 1000 characters.
       return '<p><i>This chapter is locked (paid) and cannot be loaded '
         + 'without a subscription.</i></p>';
     }

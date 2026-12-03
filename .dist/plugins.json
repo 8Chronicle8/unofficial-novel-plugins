@@ -22,7 +22,7 @@
     "name": "Boti Translation (LNReader and Nekori)",
     "site": "https://www.botitranslation.com/",
     "lang": "English",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/botitranslation.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/botitranslation/icon.png"
   },
