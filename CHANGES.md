@@ -1,5 +1,21 @@
 # Changes
 
+## 2026-12-03 — WuxiaWorld.Site-P 2.0.0: the rebuilt site
+
+- **Found** while testing every plugin on the A71 test phone and from here:
+  wuxiaworld.site is now a Next.js app. The official plugin ("WuxiaWorld.Site"
+  2.4.1) still asks for the old WordPress pages and gets HTTP 404, so it lists
+  nothing.
+- **Added back** WuxiaWorld.Site-P (id `wuxiaworldsite`, removed on 2026-12-02
+  because the official plugin covered the site) as a new plugin for the new
+  site: lists, latest updates, search, the site's own filters (sort, status,
+  type, original language, genres), every chapter (50 a page on the site),
+  synopsis, status, author, genres, and covers through the site's resizer.
+  Library paths from 1.x (trailing slash) still open.
+- **Test:** `test/wuxiaworldsite_test.js`, offline, in `check.sh`; it caught
+  `"$undefined"` being shown as a synopsis before release. Live run passes
+  (40- and 3,165-chapter novels, filters).
+
 ## 2026-12-02 (night) — Fenrir Realm-P 1.2.1: the site's ads no longer run in Nekori's reader
 
 - **Owner's report:** with 1.2.0 Nekori closed on about one Fenrir chapter in

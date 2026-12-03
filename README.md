@@ -35,9 +35,12 @@ generate, test and back them up:
 | TapToTale-P | taptotale.com | sort (chapters, title, newest); the site has no genres or tags | – |
 | The Sun Is Cold-P | thesuniscold.translatednovels.com | sort (title); four novels, no genre or status data | – |
 | WeebsRead-P | www.weebsread.com | show: all, featured, translation completed, translation dropped | – |
+| WuxiaWorld.Site-P | wuxiaworld.site | sort, status, type, original language, genres | – |
 
-Genesis Studio, Penguin Squad and WuxiaWorld.site were removed on 2026-12-02:
-the official LNReader repository has plugins for them; use those.
+Genesis Studio and Penguin Squad were removed on 2026-12-02: the official
+LNReader repository has plugins for them; use those. WuxiaWorld.Site-P was
+removed then too and is back since 2026-12-03 as 2.0.0: the site was rebuilt
+and the official plugin no longer reads it (HTTP 404).
 No plugin here shares its id with an official plugin (`check.sh` checks), so
 each installs next to the official one. NovelDex-P and Noice Translations-P
 had the official ids until 2026-12-02 (now `noveldexp`, `noicetranslationsp`);

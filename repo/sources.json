@@ -114,6 +114,14 @@
       "lang": "English",
       "engine": "fork-of-official-lnreader-plugin",
       "customCSS": "static/novelupdatesp/reader.css"
+    },
+    {
+      "id": "wuxiaworldsite",
+      "name": "WuxiaWorld.Site-P",
+      "site": "https://wuxiaworld.site/",
+      "version": "2.0.0",
+      "lang": "English",
+      "engine": "bespoke-nextjs"
     }
   ]
 }

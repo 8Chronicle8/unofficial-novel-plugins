@@ -12,14 +12,14 @@ JavaScript run by the app, so each file is self-contained; code shared between
 them is either emitted by the generator (`COMMON_HEAD`, the engine templates)
 or synced by `tools/private_common.py`.
 
-## Plugins (14)
+## Plugins (15)
 Template plugins, re-emitted with `lnrepo.py regen <id>`:
 noicetranslationsp (`madara`); dobytranslations, primodialtranslation
 (`lightnovelwp`). Edit the template, not the output.
 
 Hand-written: thesuniscold (`wpblog`, since adapted), taptotale (`universal`),
 novellunar, noveldexp, botitranslation, brightnovels, fenrirealm, curspe,
-novelscroll, weebsread.
+novelscroll, weebsread, wuxiaworldsite.
 
 **Ids:** an app holds one plugin per id, so an id must differ from every
 official plugin's (`check_manifest.py --official`, run by `check.sh` against
@@ -292,6 +292,30 @@ chapters are sorted by their number and a chapter without one stays after
 the numbered chapter posted before it. Latest orders novels by their newest
 chapter in the chapter feed.
 
+### wuxiaworld.site
+Rebuilt as a Next.js app (seen 2026-12-03); the old WordPress/Madara pages,
+which the official plugin and WuxiaWorld.site-P 1.x read, answer 404. Pages
+carry their data in the server-component stream (`self.__next_f.push([1,
+"..."])` chunks), which the plugin joins and reads as JSON:
+- lists: `/novels-list` with `sortBy` (rating, chapterCount, createdAt, title,
+  relevance), `sortOrder`, comma-separated `status`, `type`, `origin`, `genre`,
+  and `search`, `page`: `"novels"` (20 a page) and `"totalPages"`. There is no
+  sort by views. The filter values are those of the page's own scripts.
+- latest: `/latest-updates?page=` (`"updates"`, 24 a page, a novel can repeat).
+- novel: `/novel/<slug>`: h1, the first `data-slot="badge"` in the header
+  (status), author and genre links; the full synopsis is the first
+  `"description"`, usually a reference (`"$47"`) to a text row
+  (`\n47:T<UTF-8 byte length in hex>,<text>`). The stream also writes
+  `"$undefined"` for a missing value and `"$$"` for a literal `$`.
+- chapters: `/novel/<slug>/chapters?page=`, 50 a page by chapter number, no
+  larger page size accepted; a 3,165-chapter novel takes 64 requests (about
+  10 s, four at a time).
+- chapter: `div.content-rendered` (paragraphs and `<hr>`).
+Covers on cdn.wuxiaworld.site can be 1.5 MB; the site's resizer
+(`/_next/image?url=...&w=384&q=75`) serves the same picture at about 50 KB.
+Old library paths with a trailing slash still open. `test/wuxiaworldsite_test.js`
+(offline, in `check.sh`) pins the stream reading, paging and messages.
+
 ### shiningnoveltranslations.com (no plugin yet)
 WordPress.com. Asked for on 2026-12-02. After a first look at a few pages it
 answered HTTP 429 (Too Many Requests) to this machine for over 45 minutes, so
@@ -353,8 +377,11 @@ on the same stand-in pages: identical results when pages load, the new
 messages when they do not.
 
 ## Removed sites
-- **genesistudio.com, penguin-squad.com, wuxiaworld.site** (2026-12-02, on the
-  owner's instruction): the official LNReader repository has plugins for them.
+- **genesistudio.com, penguin-squad.com** (2026-12-02, on the owner's
+  instruction): the official LNReader repository has plugins for them.
+- **wuxiaworld.site** was removed on 2026-12-02 for the same reason and is back
+  since 2026-12-03 (WuxiaWorld.Site-P 2.0.0, same id): the site was rebuilt and
+  the official plugin gets HTTP 404 from it.
 - **curspe.com** was removed on 2026-11-13 (connections refused) and is back
   since 2026-12-02 (reachable again; new plugin).
 - **zetrotranslation.com** (2026-11-13): retired by its owners; the site points
@@ -370,9 +397,10 @@ messages when they do not.
   needs a person's check, not that the plugin is broken.
 - `harness.js --nekori` loads a plugin as Nekori would (its `@nekori` modules
   present); `check.sh --live` passes it to plugins that look for them.
-- `test/fenrir_reader_test.js` (Chromium, local stand-in site) and
-  `test/novelupdates_test.js` (offline, against the official plugin) run in
-  `check.sh`, with `tools/check_manifest.py`, `tools/make_icons.py --check` and
+- `test/fenrir_reader_test.js` (Chromium, local stand-in site),
+  `test/novelupdates_test.js` (offline, against the official plugin),
+  `test/sites_test.js` (NovelScroll-P, WeebsRead-P) and
+  `test/wuxiaworldsite_test.js` (stand-in pages, offline) run in `check.sh`, with `tools/check_manifest.py`, `tools/make_icons.py --check` and
   `tools/make_novelupdates.js build --check`.
 - `./check.sh` runs every offline check; `--live` adds every plugin;
   `--release` counts a skipped check as a failure.

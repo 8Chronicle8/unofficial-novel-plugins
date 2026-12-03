@@ -127,5 +127,14 @@
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/novelupdatesp.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/novelupdatesp.png",
     "customCSS": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/static/novelupdatesp/reader.css"
+  },
+  {
+    "id": "wuxiaworldsite",
+    "name": "WuxiaWorld.Site-P",
+    "site": "https://wuxiaworld.site/",
+    "lang": "English",
+    "version": "2.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/wuxiaworldsite.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/wuxiaworldsite.png"
   }
 ]
