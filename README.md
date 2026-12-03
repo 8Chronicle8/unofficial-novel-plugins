@@ -37,6 +37,7 @@ against the site today, or lacks what these add.
 | Nekori: Nightjar Reads | nightjarreads.com | the site's new chapter format; free chapters no longer taken for locked | none: 18 novels |
 | Nekori: Noice Translations | noicetranslations.com | own plugin (Madara template): filters, hide locked chapters, says why a list is empty | genre, status, author, artist, year, adult, order |
 | Nekori: Novel Updates | novelupdates.com | says what Nekori's Cloudflare cookies show (see below) | the official plugin's |
+| Nekori: Novelight | novelight.net | the whole chapter list at once (the official plugin shows it in pages of 50, one at a time) | the official plugin's |
 | Nekori: Royal Road | www.royalroad.com | Nekori refused every novel (see below) | the official plugin's |
 | Nekori: We Tried TLS | wetriedtls.com | "Hide locked chapters": the official plugin marks paid chapters but cannot hide them | the official plugin's |
 | Nekori: WuxiaWorld.Site | wuxiaworld.site | rewritten for the rebuilt site | sort, status, type, original language, genres |

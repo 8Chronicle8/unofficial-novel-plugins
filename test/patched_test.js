@@ -1,7 +1,7 @@
 // The fixes in plugins made by scripts/make_patched.js, on stand-in pages, offline.
 //
 //   node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js>
-//                        <kdtnovelsp.js> <dragonholicp.js>
+//                        <kdtnovelsp.js> <dragonholicp.js> <novelightp.js>
 //
 // The pages below are made by hand in the shapes the sites served on
 // 2026-12-03 (no text copied from them). Each check is one of the fixes
@@ -11,8 +11,8 @@ const fs = require('fs');
 const assert = require('assert');
 const cheerio = require('cheerio');
 
-const [nightjarFile, bloodcoreFile, royalroadFile, boonFile, kdtFile, dragonholicFile] = process.argv.slice(2);
-if (!dragonholicFile) { console.error('usage: node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js> <kdtnovelsp.js> <dragonholicp.js>'); process.exit(2); }
+const [nightjarFile, bloodcoreFile, royalroadFile, boonFile, kdtFile, dragonholicFile, novelightFile] = process.argv.slice(2);
+if (!novelightFile) { console.error('usage: node patched_test.js <nightjarreadsp.js> <bloodcoretlp.js> <royalroadp.js> <boonnovelp.js> <kdtnovelsp.js> <dragonholicp.js> <novelightp.js>'); process.exit(2); }
 const LONG = 'The lanterns along the river had all been lit by the time the boat reached the old stone bridge.';
 
 function load(file, pages, settings) {
@@ -35,6 +35,7 @@ function load(file, pages, settings) {
       ExcludableCheckboxGroup: 'XCheckbox', TextInput: 'Text' } },
     '@libs/isAbsoluteUrl': { isUrlAbsolute: u => /^https?:\/\//.test(u) },
     htmlparser2: require('htmlparser2'),
+    dayjs: require('dayjs'),
   };
   const exp = {};
   const console_ = Object.assign({}, console, { warn: m => warnings.push(m) });
@@ -185,6 +186,33 @@ function flightPage(rows) {
     novel = await t.plugin.parseNovel('river');
     assert.deepStrictEqual(novel.chapters.map(c => [c.name, c.chapterNumber]),
       [['Chapter 1', 1], ['Chapter 3', 3]], 'on: premium chapters left out');
+  }
+
+  // ------------------------------------------------- Novelight: one whole list
+  {
+    const site = 'https://novelight.net/';
+    // The site's list is in pages, newest first: site page 1 holds the newest
+    // chapters, its last page the oldest.
+    const sitePage = numbers => JSON.stringify({ html: numbers.map(n =>
+      `<a href="/book/chapter/${n}"><div class="title">Chapter ${n}</div><div class="date">0${n % 9 + 1}.01.2026</div>` +
+      `${n === 5 ? '<div class="cost">10</div>' : ''}</a>`).join('') });
+    const ajax = n => site + 'book/ajax/chapter-pagination?csrfmiddlewaretoken=tok&book_id=42&page=' + n;
+    const pages = {
+      [site + 'book/river']: '<!DOCTYPE html><html><body><h1>River Lanterns</h1><select id="select-pagination-chapter">' +
+        '<option value="1">1</option><option value="2">2</option><option value="3">3</option></select>' +
+        '<script>window.CSRF_TOKEN = "tok"; const OBJECT_BY_COMMENT = 42</script></body></html>',
+      [ajax(1)]: sitePage([7, 6]), [ajax(2)]: sitePage([5, 4, 3]), [ajax(3)]: sitePage([2, 1]),
+    };
+    const t = load(novelightFile, pages);
+    let novel = await t.plugin.parseNovel('book/river');
+    assert.strictEqual(novel.totalPages, 1, 'one page');
+    assert(nekoriAccepts(t.plugin, novel), 'Nekori accepts the novel');
+    assert.deepStrictEqual(novel.chapters.map(c => c.name),
+      ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', '🔒 Chapter 5', 'Chapter 6', 'Chapter 7'], 'every page, oldest first, locked marked');
+    assert(novel.chapters.every(c => c.page === undefined), 'no chapter names a page');
+    assert.strictEqual((await t.plugin.parsePage('book/river', '1')).chapters.length, 7, 'parsePage gives the whole list');
+    novel = await load(novelightFile, pages, { hideLocked: true }).plugin.parseNovel('book/river');
+    assert.deepStrictEqual(novel.chapters.map(c => c.name).join(','), 'Chapter 1,Chapter 2,Chapter 3,Chapter 4,Chapter 6,Chapter 7', 'hide locked');
   }
 
   console.log('patched plugins offline: all checks passed');

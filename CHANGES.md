@@ -1,5 +1,18 @@
 # Changes
 
+## 2026-12-03 — Nekori: Novelight: the whole chapter list at once
+
+- **Owner's request.** The official plugin gives each novel's chapters in
+  pages of about 50 (8 to 33 pages in the popular novels), so the reader
+  pages through them one at a time, and it downloads the novel page again for
+  every page. This one fetches every page while the novel opens, four at a
+  time, from the novel page it already has, and gives one list, oldest first
+  (totalPages 1, which Nekori needs from a plugin with parsePage).
+- Checked live: 393 to 1639 chapters per novel, no repeats, in order; a
+  393-chapter novel opens in 2.7 s. Offline test with a three-page stand-in
+  (fails on the official plugin).
+- Checks: 38 pass.
+
 ## 2026-12-03 — Nekori: Indra Translations, Nekori: We Tried TLS: hide locked chapters
 
 - Two more official plugins that mark locked chapters (🔒) but cannot hide

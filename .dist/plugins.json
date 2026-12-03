@@ -217,5 +217,14 @@
     "version": "1.0.0",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/wetriedtlsp.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/wetriedtlsp/icon.png"
+  },
+  {
+    "id": "novelightp",
+    "name": "Nekori: Novelight",
+    "site": "https://novelight.net/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/novelightp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/novelightp/icon.png"
   }
 ]

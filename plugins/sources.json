@@ -194,6 +194,14 @@
       "version": "1.0.0",
       "lang": "English",
       "engine": "patched-official-plugin"
+    },
+    {
+      "id": "novelightp",
+      "name": "Nekori: Novelight",
+      "site": "https://novelight.net/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
     }
   ]
 }

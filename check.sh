@@ -62,7 +62,7 @@ step "novelupdates offline" sh -c "cd test && node novelupdates_test.js ../plugi
 step "novelscroll + weebsread offline" sh -c "cd test && node sites_test.js ../plugins/english/novelscroll.js ../plugins/english/weebsread.js"
 step "templates offline" sh -c "cd test && node templates_test.js ../plugins/english/noicetranslationsp.js ../plugins/english/dobytranslations.js"
 step "patched plugins built from their patches" node scripts/make_patched.js build --check
-step "patched plugins offline" sh -c "cd test && node patched_test.js ../plugins/english/nightjarreadsp.js ../plugins/english/bloodcoretlp.js ../plugins/english/royalroadp.js ../plugins/english/boonnovelp.js ../plugins/english/kdtnovelsp.js ../plugins/english/dragonholicp.js"
+step "patched plugins offline" sh -c "cd test && node patched_test.js ../plugins/english/nightjarreadsp.js ../plugins/english/bloodcoretlp.js ../plugins/english/royalroadp.js ../plugins/english/boonnovelp.js ../plugins/english/kdtnovelsp.js ../plugins/english/dragonholicp.js ../plugins/english/novelightp.js"
 step "wuxiaworldsite offline" sh -c "cd test && node wuxiaworldsite_test.js ../plugins/english/wuxiaworldsite.js"
 
 if [ "$LIVE" = 1 ]; then

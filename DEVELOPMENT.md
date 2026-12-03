@@ -14,7 +14,7 @@ app, so each file is self-contained; code shared between them is either
 emitted by the generator (`COMMON_HEAD`, the engine templates) or synced by
 `scripts/private_common.py`.
 
-## Plugins (24)
+## Plugins (25)
 Every plugin is named `Nekori: <site>` (`plugins/sources.json` holds the
 names; `lnrepo.py build` writes each into its plugin file). A plugin's code
 changes get a new version, or Nekori keeps the old copy.
@@ -39,7 +39,7 @@ Made from the official plugin: novelupdatesp, by `scripts/make_novelupdates.js`
 (see novelupdates.com below). Edit the script's EDITS, not the output.
 
 Official plugins with small fixes or additions: nightjarreadsp, bloodcoretlp,
-divinedaolibraryp, royalroadp, boonnovelp, kdtnovelsp, dragonholicp, indratranslationsp, wetriedtlsp, by `scripts/make_patched.js` from
+divinedaolibraryp, royalroadp, boonnovelp, kdtnovelsp, dragonholicp, indratranslationsp, wetriedtlsp, novelightp, by `scripts/make_patched.js` from
 `scripts/patches/<id>.js` (the official source, converted once into
 `scripts/upstream/`, plus named edits that must each match exactly once; a
 template plugin is the official `plugins/multisrc/<t>/template.ts` plus its
