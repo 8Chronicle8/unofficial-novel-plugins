@@ -1,5 +1,22 @@
 # Changes
 
+## 2026-12-03 — Nightjar Reads-P, BloodcoreTL-P, Divine Dao Library-P: official plugins with fixes
+
+- **Found** testing every official English plugin: these three sites are up
+  and their official plugins cannot read them since recent site changes
+  (Nightjar Reads: new chapter body format, "Could not load this chapter";
+  BloodcoreTL: chapter text in a new block, "no chapter text"; Divine Dao
+  Library: moved to the Fictioneer theme, no novels).
+- **Added** `tools/make_patched.js`: converts an official plugin (or an
+  official multisrc template) from TypeScript once, then applies named edits
+  that must each match exactly once; `check.sh` checks the outputs are
+  current. The three plugins are built with it from `tools/patches/`.
+- **Nightjar Reads-P** also reads a chapter's own locked flag; the official
+  check could mark a free chapter locked (found by the new offline test).
+- **Test:** `test/patched_test.js` (offline, in `check.sh`), failing on the
+  official code. Live runs pass (Nightjar 150 chapters, BloodcoreTL 967,
+  Divine Dao Library 1,253).
+
 ## 2026-12-03 — Template plugins say why a list is empty (Noice, Doby, Primodial 1.1.1)
 
 - **Found** on the A71 test phone: Noice Translations-P showed "No results

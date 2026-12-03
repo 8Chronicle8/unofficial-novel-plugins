@@ -122,6 +122,30 @@
       "version": "2.0.0",
       "lang": "English",
       "engine": "bespoke-nextjs"
+    },
+    {
+      "id": "nightjarreadsp",
+      "name": "Nightjar Reads-P",
+      "site": "https://nightjarreads.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "bloodcoretlp",
+      "name": "BloodcoreTL-P",
+      "site": "https://bloodcoretl.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
+    },
+    {
+      "id": "divinedaolibraryp",
+      "name": "Divine Dao Library-P",
+      "site": "https://www.divinedaolibrary.com/",
+      "version": "1.0.0",
+      "lang": "English",
+      "engine": "patched-official-plugin"
     }
   ]
 }

@@ -21,12 +21,15 @@ generate, test and back them up:
 
 | Plugin | Site | Filters | Hide locked chapters |
 |---|---|---|---|
+| BloodcoreTL-P | bloodcoretl.com | none: one novel | – |
 | Boti Translation-P | botitranslation.com | sort (popular, translations, words, updated), genre, status | yes |
 | Bright Novels-P | brightnovels.com | sort (trending, newest, updated, title), status, genres, tags (typed) | yes |
 | Curspe-P | curspe.com | sort, status, language, minimum chapters, genres (all of) | yes |
+| Divine Dao Library-P | www.divinedaolibrary.com | none (the official template's) | – |
 | Doby Translations-P | dobytranslations.com | genre, type, status, order | – (paid chapters are not listed) |
 | Fenrir Realm-P | fenrirealm.com | sort, status, genres | yes |
 | NovelDex-P | noveldex.io | sort, type, status, origin, genre/tag include+exclude, chapters | yes |
+| Nightjar Reads-P | nightjarreads.com | none: 18 novels | – (a locked chapter says so) |
 | Noice Translations-P | noicetranslations.com | genre, status, author, artist, year, adult, order | yes |
 | Novel Updates-P | novelupdates.com | the official plugin's (sort, order, language, type, genres, reading lists, status) | – |
 | Novellunar-P | novellunar.com | sort (ranking, latest) | – |
@@ -41,6 +44,10 @@ Genesis Studio and Penguin Squad were removed on 2026-12-02: the official
 LNReader repository has plugins for them; use those. WuxiaWorld.Site-P was
 removed then too and is back since 2026-12-03 as 2.0.0: the site was rebuilt
 and the official plugin no longer reads it (HTTP 404).
+BloodcoreTL-P, Divine Dao Library-P and Nightjar Reads-P are the official
+plugins (or, for Divine Dao Library, the official Fictioneer template) with
+small fixes for site changes made on 2026-12-03, until the official ones are
+fixed; `tools/make_patched.js` builds them from `tools/patches/`.
 No plugin here shares its id with an official plugin (`check.sh` checks), so
 each installs next to the official one. NovelDex-P and Noice Translations-P
 had the official ids until 2026-12-02 (now `noveldexp`, `noicetranslationsp`);

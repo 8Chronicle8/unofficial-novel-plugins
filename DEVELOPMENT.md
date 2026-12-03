@@ -12,7 +12,7 @@ JavaScript run by the app, so each file is self-contained; code shared between
 them is either emitted by the generator (`COMMON_HEAD`, the engine templates)
 or synced by `tools/private_common.py`.
 
-## Plugins (15)
+## Plugins (18)
 Template plugins, re-emitted with `lnrepo.py regen <id>`:
 noicetranslationsp (`madara`); dobytranslations, primodialtranslation
 (`lightnovelwp`). Edit the template, not the output.
@@ -30,6 +30,17 @@ and users migrate.
 
 Made from the official plugin: novelupdatesp, by `tools/make_novelupdates.js`
 (see novelupdates.com below). Edit the script's EDITS, not the output.
+
+Official plugins with small fixes: nightjarreadsp, bloodcoretlp,
+divinedaolibraryp, by `tools/make_patched.js` from `tools/patches/<id>.js`
+(the official source, converted once into `tools/upstream/`, plus named
+edits that must each match exactly once; a template plugin is the official
+`plugins/multisrc/<t>/template.ts` plus its settings, as the official
+generator makes it). Edit the patch, not the output; `check.sh` runs
+`make_patched.js build --check`. To take a newer official version, rerun
+`upstream` for the patch (needs the typescript package and an lnreader-plugins
+checkout, `--commit` its hash), then `build`. When the official plugin is
+fixed, the -P plugin is removed.
 
 ## Shared behaviour
 - **Retry:** every plugin wraps `fetchApi` with up to three attempts on network
@@ -302,6 +313,26 @@ chapters are sorted by their number and a chapter without one stays after
 the numbered chapter posted before it. Latest orders novels by their newest
 chapter in the chapter feed.
 
+### nightjarreads.com, bloodcoretl.com, divinedaolibrary.com (patched official plugins)
+Seen 2026-12-03, each a small site change the official plugin missed:
+- **nightjarreads.com** sends a chapter's body as blocks,
+  `"body":[{"kind":"paragraph","lines":[...]}],"translatorNotes":...`, where
+  it was a list of strings; the official plugin showed "Could not load this
+  chapter" for all. Only `paragraph` blocks were seen; another kind with lines
+  is kept as a paragraph and logged, one without lines is logged as left out.
+  The official locked-chapter test matched `"locked":true` anywhere in the
+  400 characters after the body, so a free chapter without comments followed
+  by a record of a locked one read as locked; the patch reads the chapter's
+  own flag.
+- **bloodcoretl.com** renders chapter text in `div.reader-prose` (was
+  `div.hyphens-auto`).
+- **divinedaolibrary.com** moved to the Fictioneer theme (`/story/<slug>/`,
+  REST types `fcn_story`, `fcn_chapter`); the official plugin reads the old
+  pages and finds nothing. The official Fictioneer template with
+  `browsePage: 'stories'` reads it unchanged (10 stories a page).
+`test/patched_test.js` (offline, in `check.sh`) checks the Nightjar and
+BloodcoreTL fixes; each check fails on the official code.
+
 ### wuxiaworld.site
 Rebuilt as a Next.js app (seen 2026-12-03); the old WordPress/Madara pages,
 which the official plugin and WuxiaWorld.site-P 1.x read, answer 404. Pages
@@ -411,7 +442,8 @@ messages when they do not.
   `test/novelupdates_test.js` (offline, against the official plugin),
   `test/sites_test.js` (NovelScroll-P, WeebsRead-P), `test/templates_test.js`
   (the Madara and LightNovelWP templates) and
-  `test/wuxiaworldsite_test.js` (stand-in pages, offline) run in `check.sh`, with `tools/check_manifest.py`, `tools/make_icons.py --check` and
+  `test/wuxiaworldsite_test.js` (stand-in pages, offline) and
+  `test/patched_test.js` (the patched official plugins) run in `check.sh`, with `tools/check_manifest.py`, `tools/make_icons.py --check` and
   `tools/make_novelupdates.js build --check`.
 - `./check.sh` runs every offline check; `--live` adds every plugin;
   `--release` counts a skipped check as a failure.

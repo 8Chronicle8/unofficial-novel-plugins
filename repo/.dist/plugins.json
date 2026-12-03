@@ -136,5 +136,32 @@
     "version": "2.0.0",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/wuxiaworldsite.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/wuxiaworldsite.png"
+  },
+  {
+    "id": "nightjarreadsp",
+    "name": "Nightjar Reads-P",
+    "site": "https://nightjarreads.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/nightjarreadsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/nightjarreadsp.png"
+  },
+  {
+    "id": "bloodcoretlp",
+    "name": "BloodcoreTL-P",
+    "site": "https://bloodcoretl.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/bloodcoretlp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/bloodcoretlp.png"
+  },
+  {
+    "id": "divinedaolibraryp",
+    "name": "Divine Dao Library-P",
+    "site": "https://www.divinedaolibrary.com/",
+    "lang": "English",
+    "version": "1.0.0",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/divinedaolibraryp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/divinedaolibraryp.png"
   }
 ]
