@@ -58,6 +58,16 @@ Made from the official plugin: novelupdatesp, by `tools/make_novelupdates.js`
   site's own `/series/` form with `lnrepo.py filters <id>`.
 - **A failure says why.** A Cloudflare page, a captcha requirement or an HTTP
   error is raised with a message for the user, never returned as an empty list.
+  The templates read every page through `fetchText`/`textOf` (`COMMON_HEAD`),
+  which raise HTTP 429 ("limiting requests"), a Cloudflare check and any other
+  HTTP error with the site's name; Nekori would otherwise show "No results
+  found". Found 2026-12-03: noicetranslations.com answered HTTP 429 to this
+  connection after a day of testing, and Noice Translations-P 1.1.0 showed an
+  empty list. A 404 past the last page of a list or of search results is the
+  end of the list. Madara's two chapter-list requests: a client error means
+  the site lacks that one (logged, the other is tried); a refusal, server error
+  or lost connection is raised. `test/templates_test.js` (offline) checks both
+  templates.
 - **One-page lists in Nekori.** Nekori 0.1.3 (`JsSource.parseMangasPage`)
   assumes a next page when a plugin returns 20 or more novels, and shows "No
   results found" (`NoResultsException`) when that page is empty. A plugin can
@@ -399,7 +409,8 @@ messages when they do not.
   present); `check.sh --live` passes it to plugins that look for them.
 - `test/fenrir_reader_test.js` (Chromium, local stand-in site),
   `test/novelupdates_test.js` (offline, against the official plugin),
-  `test/sites_test.js` (NovelScroll-P, WeebsRead-P) and
+  `test/sites_test.js` (NovelScroll-P, WeebsRead-P), `test/templates_test.js`
+  (the Madara and LightNovelWP templates) and
   `test/wuxiaworldsite_test.js` (stand-in pages, offline) run in `check.sh`, with `tools/check_manifest.py`, `tools/make_icons.py --check` and
   `tools/make_novelupdates.js build --check`.
 - `./check.sh` runs every offline check; `--live` adds every plugin;

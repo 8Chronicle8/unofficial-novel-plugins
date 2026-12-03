@@ -21,6 +21,29 @@ function fetchApi(url, opts) {
   }
   return once();
 }
+// A page's text, or an error that says why there is none. A site that limits
+// requests (HTTP 429), asks for a Cloudflare check or answers with another
+// error has not shown an empty list, and must not be read as one (Nekori shows
+// "No results found" for an empty list).
+function textOf(r, url) {
+  return r.text().then(function (body) {
+    var host = String(url).replace(/^https?:\/\/([^/?#]+).*$/, '$1');
+    var e = null;
+    if (r.status === 429) {
+      e = new Error(host + ' is limiting requests (HTTP 429). Wait a few minutes, then retry.');
+    } else if ((r.headers && r.headers.get('cf-mitigated') === 'challenge') || /<title>\s*Just a moment/i.test(body)) {
+      e = new Error(host + ' asked for a Cloudflare check. Open the site in WebView (globe icon), ' +
+        'pass the check there, then retry.');
+    } else if (!r.ok) {
+      e = new Error(host + ' returned HTTP ' + r.status + ' for ' + url);
+    }
+    if (e) { e.status = r.status; throw e; }
+    return body;
+  });
+}
+function fetchText(url, opts) {
+  return fetchApi(url, opts).then(function (r) { return textOf(r, url); });
+}
 var cheerio = require('cheerio');
 var defaultCover = require('@libs/defaultCover').defaultCover;
 
@@ -29,7 +52,7 @@ var Plugin = /** @class */ (function () {
     this.id = 'noicetranslationsp';
     this.name = 'Noice Translations-P';
     this.site = 'https://noicetranslations.com/';
-    this.version = '1.1.0';
+    this.version = '1.1.1';
     this.icon = 'icons/noicetranslationsp.png';
     this.filters = {
       "genre[]": {
@@ -351,30 +374,41 @@ var Plugin = /** @class */ (function () {
     if (query) {
       // Filtered browsing goes through the search form, which every Madara
       // install serves at /page/N/?s=&post_type=wp-manga.
-      var found = await fetchApi(this.site + 'page/' + page + '/?s=&post_type=wp-manga' + query +
-        (options.showLatestNovels ? '&m_orderby=latest' : '')).then(function (r) { return r.text(); });
+      var found = await fetchText(this.site + 'page/' + page + '/?s=&post_type=wp-manga' + query +
+        (options.showLatestNovels ? '&m_orderby=latest' : ''));
       return collectCards(cheerio.load(found), self);
     }
-    var bases = this._base ? [this._base] : LISTING_BASES;
     // Page 1 is <base>/?m_orderby= on many Madara sites (/<base>/page/1/
     // 301-redirects); pagination only appends /page/N/ for N > 1.
     var seg = page > 1 ? '/page/' + page + '/' : '/';
-    for (var i = 0; i < bases.length; i++) {
-      var body = await fetchApi(this.site + bases[i] + seg + '?m_orderby=' + sort)
-        .then(function (r) { return r.text(); })
-        .catch(function () { return ''; });
-      var novels = collectCards(cheerio.load(body), self);
-      if (novels.length) { self._base = bases[i]; return novels; }
+    if (this._base) {
+      var known = this.site + this._base + seg + '?m_orderby=' + sort;
+      var res = await fetchApi(known);
+      if (res.status === 404 && page > 1) return []; // past the last page
+      return collectCards(cheerio.load(await textOf(res, known)), self);
     }
-    return [];
+    // The listing's base differs between installs: a base the site does not
+    // use answers 404 or a page without novel cards, and the next is tried.
+    for (var i = 0; i < LISTING_BASES.length; i++) {
+      var url = this.site + LISTING_BASES[i] + seg + '?m_orderby=' + sort;
+      var r = await fetchApi(url);
+      if (r.status === 404) continue;
+      var novels = collectCards(cheerio.load(await textOf(r, url)), self);
+      if (novels.length) { self._base = LISTING_BASES[i]; return novels; }
+    }
+    if (page > 1) return [];
+    throw new Error(this.site.replace(/^https?:\/\/|\/$/g, '') + ' lists no novels under /' +
+      LISTING_BASES.join('/, /') + '/: its layout changed.');
   };
   Plugin.prototype.parseNovel = async function (novelPath) {
     var url = this.site + novelPath;
-    var body = await fetchApi(url).then(function (r) { return r.text(); });
+    var body = await fetchText(url);
     var $ = cheerio.load(body);
     var self = this;
+    var title = $('.post-title h1, .post-title h3').first().text().trim();
+    if (!title) throw new Error('No novel title at ' + url + ': the novel was removed or the layout changed.');
     var novel = {
-      name: $('.post-title h1, .post-title h3').first().text().trim(),
+      name: title,
       path: novelPath,
       cover: coverOf($, $('.summary_image')),
       summary: $('.summary__content').text().trim(),
@@ -401,28 +435,35 @@ var Plugin = /** @class */ (function () {
     //   1) POST <novelUrl>ajax/chapters/
     //   2) POST wp-admin/admin-ajax.php  action=manga_get_chapters&manga=<id>
     //      where <id> is #manga-chapters-holder[data-id].
+    // A site without one answers it with a client error (logged, and the other
+    // is tried); a limit, a check, a server error or a lost connection is
+    // the site's answer for the whole novel, and is raised.
+    function unsupported(e, which) {
+      if (!e.status || e.status === 403 || e.status === 429 || e.status >= 500) throw e;
+      console.warn('[noicetranslationsp] ' + which + ': ' + e.message);
+    }
     var ajaxHeaders = {
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
       'X-Requested-With': 'XMLHttpRequest',
     };
     if (!chapters.length) {
       try {
-        var ajax = await fetchApi(url.replace(/\/?$/, '/') + 'ajax/chapters/',
-          { method: 'POST', headers: ajaxHeaders }).then(function (r) { return r.text(); });
+        var ajax = await fetchText(url.replace(/\/?$/, '/') + 'ajax/chapters/',
+          { method: 'POST', headers: ajaxHeaders });
         collect(cheerio.load(ajax));
-      } catch (e) {}
+      } catch (e) { unsupported(e, 'ajax/chapters/'); }
     }
     if (!chapters.length) {
       var mid = $('#manga-chapters-holder').attr('data-id') ||
         (body.match(/manga_id["'\s:=]+(\d+)/) || [])[1];
       if (mid) {
         try {
-          var ajax2 = await fetchApi(this.site + 'wp-admin/admin-ajax.php', {
+          var ajax2 = await fetchText(this.site + 'wp-admin/admin-ajax.php', {
             method: 'POST', headers: ajaxHeaders,
             body: 'action=manga_get_chapters&manga=' + mid,
-          }).then(function (r) { return r.text(); });
+          });
           collect(cheerio.load(ajax2));
-        } catch (e) {}
+        } catch (e) { unsupported(e, 'admin-ajax.php manga_get_chapters'); }
       }
     }
     chapters.reverse();
@@ -430,16 +471,18 @@ var Plugin = /** @class */ (function () {
     return novel;
   };
   Plugin.prototype.parseChapter = async function (chapterPath) {
-    var body = await fetchApi(this.site + chapterPath)
-      .then(function (r) { return r.text(); });
-    var $ = cheerio.load(body);
-    return $('.reading-content, .text-left').first().html() || '';
+    var $ = cheerio.load(await fetchText(this.site + chapterPath));
+    var text = $('.reading-content, .text-left').first();
+    if (!text.length || !text.text().trim()) {
+      throw new Error('No chapter text at ' + this.site + chapterPath + ': the chapter is locked or removed, or the layout changed.');
+    }
+    return text.html();
   };
   Plugin.prototype.searchNovels = async function (searchTerm, page) {
-    var body = await fetchApi(this.site + 'page/' + page + '/?s=' +
-      encodeURIComponent(searchTerm) + '&post_type=wp-manga')
-      .then(function (r) { return r.text(); });
-    return collectCards(cheerio.load(body), this);
+    var url = this.site + 'page/' + page + '/?s=' + encodeURIComponent(searchTerm) + '&post_type=wp-manga';
+    var r = await fetchApi(url);
+    if (r.status === 404 && page > 1) return []; // past the last page of results
+    return collectCards(cheerio.load(await textOf(r, url)), this);
   };
   Plugin.prototype.resolveUrl = function (path) { return this.site + path; };
   return Plugin;

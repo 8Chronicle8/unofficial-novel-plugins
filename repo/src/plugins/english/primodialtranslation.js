@@ -21,6 +21,29 @@ function fetchApi(url, opts) {
   }
   return once();
 }
+// A page's text, or an error that says why there is none. A site that limits
+// requests (HTTP 429), asks for a Cloudflare check or answers with another
+// error has not shown an empty list, and must not be read as one (Nekori shows
+// "No results found" for an empty list).
+function textOf(r, url) {
+  return r.text().then(function (body) {
+    var host = String(url).replace(/^https?:\/\/([^/?#]+).*$/, '$1');
+    var e = null;
+    if (r.status === 429) {
+      e = new Error(host + ' is limiting requests (HTTP 429). Wait a few minutes, then retry.');
+    } else if ((r.headers && r.headers.get('cf-mitigated') === 'challenge') || /<title>\s*Just a moment/i.test(body)) {
+      e = new Error(host + ' asked for a Cloudflare check. Open the site in WebView (globe icon), ' +
+        'pass the check there, then retry.');
+    } else if (!r.ok) {
+      e = new Error(host + ' returned HTTP ' + r.status + ' for ' + url);
+    }
+    if (e) { e.status = r.status; throw e; }
+    return body;
+  });
+}
+function fetchText(url, opts) {
+  return fetchApi(url, opts).then(function (r) { return textOf(r, url); });
+}
 var cheerio = require('cheerio');
 var defaultCover = require('@libs/defaultCover').defaultCover;
 
@@ -29,7 +52,7 @@ var Plugin = /** @class */ (function () {
     this.id = 'primodialtranslation';
     this.name = 'Primodial Translation-P';
     this.site = 'https://primodialtranslation.com/';
-    this.version = '1.1.0';
+    this.version = '1.1.1';
     this.icon = 'icons/primodialtranslation.png';
     this.filters = {
       "genre[]": {
@@ -255,14 +278,13 @@ var Plugin = /** @class */ (function () {
       if (Array.isArray(v)) v.forEach(function (x) { q += '&' + k + '=' + encodeURIComponent(x); });
       else if (v) q += '&' + k + '=' + encodeURIComponent(v);
     });
-    var body = await fetchApi(this.site + q).then(function (r) { return r.text(); });
-    return parseList(cheerio.load(body), this);
+    return parseList(cheerio.load(await fetchText(this.site + q)), this);
   };
   Plugin.prototype.parseNovel = async function (novelPath) {
-    var body = await fetchApi(this.site + novelPath)
-      .then(function (r) { return r.text(); });
-    var $ = cheerio.load(body);
+    var $ = cheerio.load(await fetchText(this.site + novelPath));
     var self = this;
+    var title = $('h1.entry-title').first().text().trim();
+    if (!title) throw new Error('No novel title at ' + this.site + novelPath + ': the novel was removed or the layout changed.');
     var img = $('.thumbook img, .sertothumb img, .thumb img').first();
     var chapters = [], seen = {};
     $('.eplister ul li a, .eplister li a').each(function () {
@@ -297,7 +319,7 @@ var Plugin = /** @class */ (function () {
       chapters.reverse();
     }
     return {
-      name: $('h1.entry-title').first().text().trim(),
+      name: title,
       path: novelPath,
       cover: img.attr('data-src') || img.attr('src') || defaultCover,
       summary: $('.sersys, .synp .entry-content').first().text().trim(),
@@ -305,16 +327,19 @@ var Plugin = /** @class */ (function () {
     };
   };
   Plugin.prototype.parseChapter = async function (chapterPath) {
-    var body = await fetchApi(this.site + chapterPath)
-      .then(function (r) { return r.text(); });
-    var $ = cheerio.load(body);
+    var $ = cheerio.load(await fetchText(this.site + chapterPath));
     $('script, noscript, ins, .adsbygoogle').remove();
-    return $('.epcontent, .entry-content').first().html() || '';
+    var text = $('.epcontent, .entry-content').first();
+    if (!text.length || !text.text().trim()) {
+      throw new Error('No chapter text at ' + this.site + chapterPath + ': the chapter is locked or removed, or the layout changed.');
+    }
+    return text.html();
   };
   Plugin.prototype.searchNovels = async function (searchTerm, page) {
-    var body = await fetchApi(this.site + 'page/' + page + '/?s=' +
-      encodeURIComponent(searchTerm)).then(function (r) { return r.text(); });
-    return parseList(cheerio.load(body), this);
+    var url = this.site + 'page/' + page + '/?s=' + encodeURIComponent(searchTerm);
+    var r = await fetchApi(url);
+    if (r.status === 404 && page > 1) return []; // past the last page of results
+    return parseList(cheerio.load(await textOf(r, url)), this);
   };
   Plugin.prototype.resolveUrl = function (path) { return this.site + path; };
   return Plugin;

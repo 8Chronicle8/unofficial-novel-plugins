@@ -12,7 +12,7 @@
       "id": "dobytranslations",
       "name": "Doby Translations-P",
       "site": "https://dobytranslations.com/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lang": "English",
       "engine": "lightnovelwp"
     },
@@ -28,7 +28,7 @@
       "id": "noicetranslationsp",
       "name": "Noice Translations-P",
       "site": "https://noicetranslations.com/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lang": "English",
       "engine": "madara"
     },
@@ -36,7 +36,7 @@
       "id": "primodialtranslation",
       "name": "Primodial Translation-P",
       "site": "https://primodialtranslation.com/",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lang": "English",
       "engine": "lightnovelwp"
     },

@@ -61,6 +61,7 @@ step "fenrir reader (browser)" sh -c "cd test && node fenrir_reader_test.js ../r
 step "novelupdates fork = upstream + edits" node tools/make_novelupdates.js build --check
 step "novelupdates offline" sh -c "cd test && node novelupdates_test.js ../repo/src/plugins/english/novelupdatesp.js ../tools/upstream/novelupdates.js"
 step "novelscroll + weebsread offline" sh -c "cd test && node sites_test.js ../repo/src/plugins/english/novelscroll.js ../repo/src/plugins/english/weebsread.js"
+step "templates offline" sh -c "cd test && node templates_test.js ../repo/src/plugins/english/noicetranslationsp.js ../repo/src/plugins/english/dobytranslations.js"
 step "wuxiaworldsite offline" sh -c "cd test && node wuxiaworldsite_test.js ../repo/src/plugins/english/wuxiaworldsite.js"
 for m in lnreader anikku mihon; do
   if [ -d "$MIRROR_DATA/$m" ]; then

@@ -13,7 +13,7 @@
     "name": "Doby Translations-P",
     "site": "https://dobytranslations.com/",
     "lang": "English",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/dobytranslations.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/dobytranslations.png"
   },
@@ -31,7 +31,7 @@
     "name": "Noice Translations-P",
     "site": "https://noicetranslations.com/",
     "lang": "English",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/noicetranslationsp.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/noicetranslationsp.png"
   },
@@ -40,7 +40,7 @@
     "name": "Primodial Translation-P",
     "site": "https://primodialtranslation.com/",
     "lang": "English",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/src/plugins/english/primodialtranslation.js",
     "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/repo/icons/primodialtranslation.png"
   },

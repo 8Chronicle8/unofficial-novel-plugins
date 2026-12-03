@@ -1,5 +1,24 @@
 # Changes
 
+## 2026-12-03 — Template plugins say why a list is empty (Noice, Doby, Primodial 1.1.1)
+
+- **Found** on the A71 test phone: Noice Translations-P showed "No results
+  found" in Nekori. The site was answering HTTP 429 (too many requests) to
+  this connection after a day of testing; the Madara template read the 429
+  page as a page without novels (`.catch(() => '')`, status never checked).
+  The LightNovelWP template read every page the same way.
+- **Fixed** in both templates (`lnrepo.py`): pages are read through
+  `fetchText`/`textOf` in `COMMON_HEAD`, which raise a rate limit, a
+  Cloudflare check or another HTTP error with the site's name. A 404 past the
+  last page ends a list. Madara: a listing base the site does not use (404) is
+  skipped, none at all is an error naming the bases tried; a chapter-list
+  request the site lacks (client error) is logged and the other tried, a
+  refusal is raised. A novel page without a title and a chapter without text
+  are errors instead of an empty novel or chapter.
+- Noice Translations-P, Doby Translations-P and Primodial Translation-P are
+  1.1.1, regenerated. `test/templates_test.js` (offline, in `check.sh`) fails
+  on 1.1.0 and passes on 1.1.1; live runs pass.
+
 ## 2026-12-03 — WuxiaWorld.Site-P 2.0.0: the rebuilt site
 
 - **Found** while testing every plugin on the A71 test phone and from here:
