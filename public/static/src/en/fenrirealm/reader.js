@@ -1,4 +1,4 @@
-// Nekori: Fenrir Realm reader script.
+// Fenrir Realm (Nekori) reader script.
 //
 // Fenrir Realm gives chapter text only to its own reader page, which passes the
 // site's check and decrypts the chapter in the browser. In Nekori the plugin

@@ -210,7 +210,7 @@ async function run(args) {
 
   const ch = nov.chapters.find(c => !LOCK.test(c.name)) || nov.chapters[0];
   const html = await plugin.parseChapter(ch.path);
-  // A reader placeholder (Nekori: Fenrir Realm): the text is read on the
+  // A reader placeholder (Fenrir Realm (Nekori)): the text is read on the
   // device by the plugin's reader script from the site's own reader page, so
   // what can be checked here is that page: it exists and holds the reader box
   // the placeholder names.

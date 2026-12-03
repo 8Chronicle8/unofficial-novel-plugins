@@ -1,4 +1,4 @@
-// Nekori: We Tried TLS 1.0.0: the official LNReader plugin "We Tried TLS" 1.0.6
+// We Tried TLS (LNReader and Nekori) 1.0.0: the official LNReader plugin "We Tried TLS" 1.0.6
 // (plugins/english/wetriedtls.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - the "Hide locked chapters" setting (scripts/private_common.js)
 // Made by scripts/make_patched.js from scripts/patches/wetriedtlsp.js; edit those, not this file.
@@ -493,7 +493,7 @@ function extractFilterValue(filters, key) {
 class WeTriedTLS {
     constructor() {
         this.id = 'wetriedtlsp';
-        this.name = 'Nekori: We Tried TLS';
+        this.name = 'We Tried TLS (LNReader and Nekori)';
         this.icon = 'src/en/wetriedtlsp/icon.png';
         this.site = SITE;
         this.version = '1.0.0';

@@ -1,4 +1,4 @@
-// Nekori: Indra Translations 1.0.0: the official LNReader plugin "Indra Translations" 1.3.1
+// Indra Translations (LNReader and Nekori) 1.0.0: the official LNReader plugin "Indra Translations" 1.3.1
 // (plugins/english/indraTranslations.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - the "Hide locked chapters" setting (scripts/private_common.js)
 // Made by scripts/make_patched.js from scripts/patches/indratranslationsp.js; edit those, not this file.
@@ -33,7 +33,7 @@ const novelStatus_1 = require("@libs/novelStatus");
 class IndraTranslations {
     constructor() {
         this.id = 'indratranslationsp';
-        this.name = 'Nekori: Indra Translations';
+        this.name = 'Indra Translations (LNReader and Nekori)';
         this.site = 'https://indratranslations.com';
         this.version = '1.0.0';
         this.icon = 'src/en/indratranslationsp/icon.png';

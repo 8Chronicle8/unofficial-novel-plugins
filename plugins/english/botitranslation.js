@@ -35,9 +35,9 @@ var PAGE_SIZE = 30;
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'botitranslation';
-    this.name = 'Nekori: Boti Translation';
+    this.name = 'Boti Translation (LNReader and Nekori)';
     this.site = 'https://www.botitranslation.com/';
-    this.version = '1.1.2';
+    this.version = '1.1.3';
     this.icon = 'src/en/botitranslation/icon.png';
     // Sorts are the site's own ranking lists; genre ids and names as the API
     // reports them (2026-11-13); status 1 = ongoing, 2 = completed.

@@ -1,5 +1,36 @@
 # Changes
 
+## 2026-12-03 — Renamed to unofficial-novel-plugins; names say which apps; KDT Novels reads through its own page; Noice Translations and Novel Updates removed
+
+- **Owner's request.** The repository is now `8Chronicle8/unofficial-novel-plugins`
+  (was `reader-repos`), for LNReader as well as Nekori; the README and
+  DEVELOPMENT.md say plainly that these are personally made plugins, not
+  affiliated with the Nekori or LNReader projects. New manifest URL:
+  `https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/.dist/plugins.min.json`.
+- **Names** are now `<site> (LNReader and Nekori)` or `<site> (Nekori)`, after
+  what was seen: each plugin opened in LNReader 2.1.4 (browse, novel, chapter;
+  the test emulator, Novellunar on the owner's phone) and in Nekori 0.1.3 on
+  the owner's phone. 21 work in both; Fenrir Realm and KDT Novels in Nekori
+  only (in LNReader each says why). Ids are unchanged; every published plugin's
+  version went up so the apps pick up the new name. `make_icons.py` takes the
+  initials from the part before the bracket (icons unchanged). NovelScroll's
+  User-Agent is now `NovelScroll-plugin/<version>` with the new link.
+- **KDT Novels 1.1.1 (Nekori):** the site's reader API began refusing
+  non-browser clients (403 `reader_ticket_invalid` from a PC, "Reload this page
+  and try again." in Nekori; the official plugin fails every chapter). The
+  plugin now hands Nekori a placeholder, and a reader script loads the site's
+  own chapter page in a frame of the reader and takes its text, as Fenrir
+  Realm's does; a locked chapter says it is locked. Read on the owner's phone
+  (12,990 characters). New `test/kdt_reader_test.js` (10 cases; the
+  third-party-script case fails without the script gate).
+- **Removed** (owner's instruction; in git history): Noice Translations (the
+  site does not load, on mobile data too; its Madara-template output stays as
+  `test/fixtures/madara-template-plugin.js` for the template test) and Novel
+  Updates (Nekori never gets a Cloudflare pass; in LNReader novels did not open
+  even after the owner passed the check). The README lists them, with
+  SleepyTranslations and LibRead, as sites that do not work.
+- Checks: 35 pass (1 skipped: live runs).
+
 ## 2026-12-03 — Nekori: Novelight: the whole chapter list at once
 
 - **Owner's request.** The official plugin gives each novel's chapters in

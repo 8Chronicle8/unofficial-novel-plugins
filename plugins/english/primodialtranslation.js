@@ -50,9 +50,9 @@ var defaultCover = require('@libs/defaultCover').defaultCover;
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'primodialtranslation';
-    this.name = 'Nekori: Primodial Translation';
+    this.name = 'Primodial Translation (LNReader and Nekori)';
     this.site = 'https://primodialtranslation.com/';
-    this.version = '1.1.2';
+    this.version = '1.1.3';
     this.icon = 'src/en/primodialtranslation/icon.png';
     this.filters = {
       "genre[]": {

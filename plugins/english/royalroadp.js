@@ -1,4 +1,4 @@
-// Nekori: Royal Road 1.0.1: the official LNReader plugin "Royal Road" 2.3.4
+// Royal Road (LNReader and Nekori) 1.0.2: the official LNReader plugin "Royal Road" 2.3.4
 // (plugins/english/royalroad.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - parseNovel gives totalPages 1 (the whole list is one page, which is what parsePage("1") returns), unless the "volume view" setting gives chapters volume titles as pages: LNReader then lists pages by those titles, and Nekori refuses a page that is not a number either way
 // Made by scripts/make_patched.js from scripts/patches/royalroadp.js; edit those, not this file.
@@ -35,8 +35,8 @@ const storage_1 = require("@libs/storage");
 class RoyalRoad {
     constructor() {
         this.id = 'royalroadp';
-        this.name = 'Nekori: Royal Road';
-        this.version = '1.0.1';
+        this.name = 'Royal Road (LNReader and Nekori)';
+        this.version = '1.0.2';
         this.icon = 'src/en/royalroadp/icon.png';
         this.site = 'https://www.royalroad.com/';
         this.enableVol = storage_1.storage.get('enableVol');

@@ -161,9 +161,9 @@ function options(pairs) { return pairs.map(function (p) { return { label: p[1], 
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'wuxiaworldsite';
-    this.name = 'Nekori: WuxiaWorld.Site';
+    this.name = 'WuxiaWorld.Site (LNReader and Nekori)';
     this.site = SITE;
-    this.version = '2.0.1';
+    this.version = '2.0.2';
     this.icon = 'src/en/wuxiaworldsite/icon.png';
     // The options the site's own novels-list page offers (its scripts, read
     // 2026-12-03); every chosen value of one group may match.

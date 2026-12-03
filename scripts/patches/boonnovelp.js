@@ -1,4 +1,4 @@
-// Nekori: BoonNovel: for Nekori. The official plugin has parsePage (LNReader calls
+// BoonNovel (LNReader and Nekori): for Nekori. The official plugin has parsePage (LNReader calls
 // it to reopen a saved novel that has no stored chapters) but its parseNovel
 // gives no totalPages. LNReader accepts that; Nekori treats any plugin with
 // parsePage as paged and refuses a novel without a whole totalPages >= 1
@@ -6,8 +6,8 @@
 // seen 2026-12-03), so no BoonNovel novel opened in Nekori.
 module.exports = {
   id: 'boonnovelp',
-  name: 'Nekori: BoonNovel',
-  version: '1.0.1',
+  name: 'BoonNovel (LNReader and Nekori)',
+  version: '1.0.2',
   lang: 'English',
   official: 'plugins/english/boonnovel.ts',
   edits: [

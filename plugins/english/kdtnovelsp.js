@@ -1,5 +1,8 @@
-// Nekori: KDT Novels 1.0.0: the official LNReader plugin "KDT Novels" 2.0.2
+// KDT Novels (Nekori) 1.1.1: the official LNReader plugin "KDT Novels" 2.0.2
 // (plugins/english/kdtnovels.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
+//   - a chapter the reader API refuses (no browser) is read from the site's own page in Nekori
+//   - a refused reader session (any HTTP 4xx: 403 "A supported browser with JavaScript is required." from a PC, "Reload this page and try again." in Nekori on a phone) goes to the site's own page
+//   - a refused chapter request (reader_ticket_invalid) goes to the site's own page
 //   - the "Hide locked chapters" setting (scripts/private_common.js)
 // Made by scripts/make_patched.js from scripts/patches/kdtnovelsp.js; edit those, not this file.
 //
@@ -77,8 +80,8 @@ const READER_SESSION_MS = 10 * 60 * 1000;
 class KDTNovels {
     constructor() {
         this.id = 'kdtnovelsp';
-        this.name = 'Nekori: KDT Novels';
-        this.version = '1.0.0';
+        this.name = 'KDT Novels (Nekori)';
+        this.version = '1.1.1';
         this.icon = 'src/en/kdtnovelsp/icon.png';
         this.site = 'https://kdtnovels.net/';
         this.resolveUrl = (path) => this.site + path;
@@ -321,10 +324,45 @@ class KDTNovels {
         this.readerSession = { cookie, renewAt: now + READER_SESSION_MS };
         return cookie;
     }
+    /**
+     * The site's reader API wants a browser's ticket; its chapter page shows the
+     * text in a real WebView. Nekori: a placeholder its reader script fills from
+     * that page. Elsewhere: why the chapter cannot be read in the app.
+     */
+    readOnSitePage(chapterUrl) {
+        let nekori;
+        try {
+            nekori = require('@nekori/pluginMetadata');
+        }
+        catch (e) {
+            nekori = undefined;
+        }
+        if (!nekori) {
+            throw new Error('KDT Novels now gives chapter text only to its own chapter page, which needs a ' +
+                'full browser. Read the chapter in WebView (globe icon), or use Nekori, where this plugin ' +
+                'reads that page for you.');
+        }
+        const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return '<div class="kdt-reader" data-kdt-page="' + esc(chapterUrl) + '">' +
+            '<p class="kdt-reader-status">Loading this chapter from KDT Novels\' own page…</p>' +
+            '<p class="kdt-reader-help">KDT Novels gives chapter text only to its own chapter page, so this ' +
+            'chapter is read from that page inside the reader. If this message stays: turn on "Use plugin ' +
+            'custom JavaScript" in the reader settings, or open the chapter in WebView. A downloaded copy ' +
+            'holds only this note and loads the text when opened online.</p>' +
+            '<p><a href="' + esc(chapterUrl) + '">Open this chapter on kdtnovels.net</a></p></div>';
+    }
     async parseChapter(chapterPath) {
         const slug = chapterPath.replace(/^\/+|\/+$/g, '');
         const chapterUrl = this.site + slug + '/';
-        const cookie = await this.openReaderSession(chapterUrl);
+        let cookie;
+        try {
+            cookie = await this.openReaderSession(chapterUrl);
+        }
+        catch (e) {
+            if (e && e.status >= 400 && e.status < 500)
+                return this.readOnSitePage(chapterUrl);
+            throw e;
+        }
         const headers = {
             ...this.readerHeaders(chapterUrl),
             Accept: 'application/json',
@@ -333,6 +371,8 @@ class KDTNovels {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
             this.readerSession = undefined; // a fresh session for the next try
+            if (res.status === 403 || data.code === 'reader_ticket_invalid')
+                return this.readOnSitePage(chapterUrl);
             throw Object.assign(new Error(data.message || 'The chapter could not be loaded. Please try again.'), { status: res.status });
         }
         if (data.read_limit) {

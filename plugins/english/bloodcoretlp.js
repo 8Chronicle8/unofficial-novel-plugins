@@ -1,4 +1,4 @@
-// Nekori: BloodcoreTL 1.0.1: the official LNReader plugin "BloodcoreTL" 1.0.1
+// BloodcoreTL (LNReader and Nekori) 1.0.2: the official LNReader plugin "BloodcoreTL" 1.0.1
 // (plugins/english/bloodcoretl.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - chapter text from div.reader-prose, the block the site renders it in now
 //   - the description of the chapter page names that block
@@ -46,10 +46,10 @@ const CHAPTER_PATH = /^\/chapter\/[^/?#]+$/;
 class BloodcoreTLPlugin {
     constructor() {
         this.id = 'bloodcoretlp';
-        this.name = 'Nekori: BloodcoreTL';
+        this.name = 'BloodcoreTL (LNReader and Nekori)';
         this.icon = 'src/en/bloodcoretlp/icon.png';
         this.site = 'https://bloodcoretl.com';
-        this.version = '1.0.1';
+        this.version = '1.0.2';
         this.filters = undefined;
         this.resolveUrl = (path) => this.site + this.toPath(path);
     }

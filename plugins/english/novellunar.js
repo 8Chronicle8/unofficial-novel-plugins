@@ -61,9 +61,9 @@ var IMG = 'https://img.novellunar.com/';
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'novellunar';
-    this.name = 'Nekori: Novellunar';
+    this.name = 'Novellunar (LNReader and Nekori)';
     this.site = SITE;
-    this.version = '1.1.2';
+    this.version = '1.1.3';
     this.icon = 'src/en/novellunar/icon.png';
     // The site's two listing pages; nothing else could be read while it sits
     // behind Cloudflare (2026-11), so there is no genre or status filter.

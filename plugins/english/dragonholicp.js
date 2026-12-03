@@ -1,4 +1,4 @@
-// Nekori: Dragonholic 1.0.0: the official LNReader plugin "Dragonholic" 3.0.1
+// Dragonholic (LNReader and Nekori) 1.0.0: the official LNReader plugin "Dragonholic" 3.0.1
 // (plugins/english/dragonholic.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - the "Hide locked chapters" setting (scripts/private_common.js)
 // Made by scripts/make_patched.js from scripts/patches/dragonholicp.js; edit those, not this file.
@@ -32,7 +32,7 @@ const novelStatus_1 = require("@libs/novelStatus");
 class Dragonholic {
     constructor() {
         this.id = 'dragonholicp';
-        this.name = 'Nekori: Dragonholic';
+        this.name = 'Dragonholic (LNReader and Nekori)';
         this.icon = 'src/en/dragonholicp/icon.png';
         this.site = 'https://dragonholictranslations.com';
         this.version = '1.0.0';

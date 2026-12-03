@@ -30,9 +30,9 @@ var defaultCover = require('@libs/defaultCover').defaultCover;
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'taptotale';
-    this.name = 'Nekori: TapToTale';
+    this.name = 'TapToTale (LNReader and Nekori)';
     this.site = 'https://taptotale.com/';
-    this.version = '1.1.2';
+    this.version = '1.1.3';
     this.icon = 'src/en/taptotale/icon.png';
     // Each novel is a WordPress category; the REST API sorts categories by
     // chapter count, name or id. The site has no genres or tags to filter on.

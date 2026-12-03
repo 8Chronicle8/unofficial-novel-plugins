@@ -1,12 +1,12 @@
-// Nekori: Nightjar Reads: nightjarreads.com sends a chapter's body as a list of
+// Nightjar Reads (LNReader and Nekori): nightjarreads.com sends a chapter's body as a list of
 // blocks since late 2026 (seen 2026-12-03):
 //   "body":[{"kind":"paragraph","lines":["..."]},...],"translatorNotes":...
 // The official plugin reads it as a list of strings, finds none, and shows
 // "Could not load this chapter" for every chapter.
 module.exports = {
   id: 'nightjarreadsp',
-  name: 'Nekori: Nightjar Reads',
-  version: '1.0.1',
+  name: 'Nightjar Reads (LNReader and Nekori)',
+  version: '1.0.2',
   lang: 'English',
   official: 'plugins/english/nightjarreads.ts',
   edits: [

@@ -44,10 +44,10 @@ var defaultCover = require('@libs/defaultCover').defaultCover;
 // homepage but not in the catalogue, and /manga/<its slug>/ was 404); the
 // post's own path for a chapter.
 var SITE = 'https://novelscroll.com/';
-var VERSION = '1.0.1';
+var VERSION = '1.0.2';
 var HEADERS = {
-  'User-Agent': 'Nekori-NovelScroll/' + VERSION + ' (novel plugin for Nekori; ' +
-    '+https://github.com/8Chronicle8/reader-repos)',
+  'User-Agent': 'NovelScroll-plugin/' + VERSION + ' (unofficial novel plugin for LNReader and Nekori; ' +
+    '+https://github.com/8Chronicle8/unofficial-novel-plugins)',
   'Accept': 'text/html',
 };
 
@@ -122,9 +122,9 @@ async function catalogue() {
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'novelscroll';
-    this.name = 'Nekori: NovelScroll';
+    this.name = 'NovelScroll (LNReader and Nekori)';
     this.site = SITE;
-    this.version = '1.0.1'; // the same as VERSION (the manifest checks read this literal)
+    this.version = '1.0.2'; // the same as VERSION (the manifest checks read this literal)
     this.icon = 'src/en/novelscroll/icon.png';
   }
 

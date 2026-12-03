@@ -216,9 +216,9 @@ var GENRES = ['Action', 'Adult', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fanta
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'fenrirealm';
-    this.name = 'Nekori: Fenrir Realm';
+    this.name = 'Fenrir Realm (Nekori)';
     this.site = SITE;
-    this.version = '1.2.2';
+    this.version = '1.2.3';
     this.icon = 'src/en/fenrirealm/icon.png';
     // Genre ids are the site's numeric ids (genres[]=<id>); slugs are ignored.
     this.filters = {

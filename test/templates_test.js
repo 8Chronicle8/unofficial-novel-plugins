@@ -2,8 +2,10 @@
 //
 //   node templates_test.js <madara plugin.js> <lightnovelwp plugin.js>
 //
-// check.sh passes noicetranslationsp.js and dobytranslations.js, which
-// `scripts/lnrepo.py regen` emits from the two templates. What this pins down: a
+// check.sh passes fixtures/madara-template-plugin.js (the Madara template's
+// output for Noice Translations, kept as a fixture after that plugin left the
+// repository on 2026-12-03 because its site stopped loading) and
+// dobytranslations.js, both emitted by `scripts/lnrepo.py regen`. What this pins down: a
 // site's refusal (rate limit, Cloudflare check, HTTP error) is raised with its
 // reason instead of being read as an empty list; the Madara listing base is
 // found and kept; the end of a list or of search results is an empty page;

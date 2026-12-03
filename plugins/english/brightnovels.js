@@ -57,9 +57,9 @@ function fetchApi(url, opts) {
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'brightnovels';
-    this.name = 'Nekori: Bright Novels';
+    this.name = 'Bright Novels (LNReader and Nekori)';
     this.site = SITE;
-    this.version = '1.1.2';
+    this.version = '1.1.3';
     this.icon = 'src/en/brightnovels/icon.png';
     // Filters the site's /series page accepts (checked 2026-11-13): sort
     // trending|updated|title (+ order=asc), nothing = newest; status

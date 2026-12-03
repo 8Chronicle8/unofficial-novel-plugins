@@ -1,10 +1,10 @@
-// Nekori: BloodcoreTL: bloodcoretl.com renders a chapter's text in div.reader-prose
+// BloodcoreTL (LNReader and Nekori): bloodcoretl.com renders a chapter's text in div.reader-prose
 // since late 2026 (seen 2026-12-03); div.hyphens-auto, which the official
 // plugin reads, is gone, so every chapter failed with "no chapter text".
 module.exports = {
   id: 'bloodcoretlp',
-  name: 'Nekori: BloodcoreTL',
-  version: '1.0.1',
+  name: 'BloodcoreTL (LNReader and Nekori)',
+  version: '1.0.2',
   lang: 'English',
   official: 'plugins/english/bloodcoretl.ts',
   edits: [

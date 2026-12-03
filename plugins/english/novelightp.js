@@ -1,4 +1,4 @@
-// Nekori: Novelight 1.0.0: the official LNReader plugin "Novelight" 1.1.6
+// Novelight (LNReader and Nekori) 1.0.0: the official LNReader plugin "Novelight" 1.1.6
 // (plugins/english/novelight.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - the whole chapter list is one page
 //   - parseNovel fetches every page of the list, four at a time, from the novel page it already has
@@ -40,7 +40,7 @@ const storage_1 = require("@libs/storage");
 class Novelight {
     constructor() {
         this.id = 'novelightp';
-        this.name = 'Nekori: Novelight';
+        this.name = 'Novelight (LNReader and Nekori)';
         this.version = '1.0.0';
         this.icon = 'src/en/novelightp/icon.png';
         this.site = 'https://novelight.net/';

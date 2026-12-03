@@ -21,6 +21,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -35,8 +36,9 @@ STOPWORDS = {"the", "a", "an", "of"}
 
 
 def initials(name):
-    # Every plugin here is "Nekori: <site>"; the site is what tells them apart.
-    base = name[len("Nekori: "):] if name.startswith("Nekori: ") else name
+    # Every plugin here is "<site> (<apps it works in>)"; the site is what
+    # tells them apart.
+    base = re.sub(r"\s*\([^)]*\)\s*$", "", name)
     # "NovelDex" and "NovelLunar" would both draw "N": a capital inside a
     # word starts a new word.
     spaced = "".join(" " + c if c.isupper() and i and base[i - 1].islower() else c for i, c in enumerate(base))

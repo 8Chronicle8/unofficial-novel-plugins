@@ -1,4 +1,4 @@
-// Nekori: BoonNovel 1.0.1: the official LNReader plugin "BoonNovel" 1.0.0
+// BoonNovel (LNReader and Nekori) 1.0.2: the official LNReader plugin "BoonNovel" 1.0.0
 // (plugins/english/boonnovel.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - parseNovel gives totalPages 1: the whole list is one page, which is what parsePage returns
 // Made by scripts/make_patched.js from scripts/patches/boonnovelp.js; edit those, not this file.
@@ -331,10 +331,10 @@ function toNovelItem(b) {
 class BoonNovel {
     constructor() {
         this.id = 'boonnovelp';
-        this.name = 'Nekori: BoonNovel';
+        this.name = 'BoonNovel (LNReader and Nekori)';
         this.icon = 'src/en/boonnovelp/icon.png';
         this.site = 'https://reader.boondollars.com';
-        this.version = '1.0.1';
+        this.version = '1.0.2';
         // resolveUrl MUST pass absolute URLs through unchanged: the app
         // also passes the novel's cover URL through here (EPUB export does
         // this), and prefixing the site onto an absolute cover breaks it.

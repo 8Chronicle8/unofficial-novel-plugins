@@ -43,9 +43,9 @@ var KEYLEN = 32;
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'noveldexp';
-    this.name = 'Nekori: NovelDex';
+    this.name = 'NovelDex (LNReader and Nekori)';
     this.site = SITE;
-    this.version = '1.1.1';
+    this.version = '1.1.2';
     this.icon = 'src/en/noveldexp/icon.png';
     // Browse filters as the official LNReader noveldex plugin declares them
     // (lnreader-plugins plugins/v3.0.0@1e116f1); the JSON API takes the same params.

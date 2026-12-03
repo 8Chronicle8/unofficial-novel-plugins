@@ -4,7 +4,8 @@ How each supported site delivers its data, and what to remember when adding or
 maintaining plugins. What changed and when is in CHANGES.md.
 
 ## What this is
-A repository of novel plugins for Nekori. Plugins use the LNReader plugin API
+A personal, unofficial repository of novel plugins for LNReader and Nekori
+(not affiliated with either project). Plugins use the LNReader plugin API
 (CommonJS, `@libs/*` modules), which Nekori runs in its own JS runtime with
 extra `@nekori/*` modules and stricter rules; the layout follows the official
 lnreader-plugins repository (`plugins/<language>/`, `public/static/src/<code>/<id>/`,
@@ -14,14 +15,18 @@ app, so each file is self-contained; code shared between them is either
 emitted by the generator (`COMMON_HEAD`, the engine templates) or synced by
 `scripts/private_common.py`.
 
-## Plugins (25)
-Every plugin is named `Nekori: <site>` (`plugins/sources.json` holds the
-names; `lnrepo.py build` writes each into its plugin file). A plugin's code
+## Plugins (23)
+Every plugin is named `<site> (LNReader and Nekori)` or `<site> (Nekori)`,
+after the apps it was seen working in (browse, open a novel, read a chapter;
+LNReader 2.1.4 and Nekori 0.1.3 on a phone or the test emulator, 2026-12-03).
+`plugins/sources.json` holds the names; `lnrepo.py build` writes each into its
+plugin file; `make_icons.py` draws initials from the part before the bracket. A plugin's code
 changes get a new version, or Nekori keeps the old copy.
 
 Template plugins, re-emitted with `scripts/lnrepo.py regen <id>`:
-noicetranslationsp (`madara`); dobytranslations, primodialtranslation
-(`lightnovelwp`). Edit the template, not the output. thesuniscold was made
+dobytranslations, primodialtranslation (`lightnovelwp`). The `madara` template
+has no plugin since Noice Translations left on 2026-12-03; its last output is
+`test/fixtures/madara-template-plugin.js`, which `test/templates_test.js` runs. Edit the template, not the output. thesuniscold was made
 from the `wpblog` template and adapted by hand: do not regen it.
 
 Hand-written: thesuniscold, taptotale (`universal`, since adapted), novellunar,
@@ -35,9 +40,6 @@ when the plain name is taken. Changing an id detaches novels already in a
 library (they are keyed by plugin id and path), so it is done only when needed
 and users migrate.
 
-Made from the official plugin: novelupdatesp, by `scripts/make_novelupdates.js`
-(see novelupdates.com below). Edit the script's EDITS, not the output.
-
 Official plugins with small fixes or additions: nightjarreadsp, bloodcoretlp,
 divinedaolibraryp, royalroadp, boonnovelp, kdtnovelsp, dragonholicp, indratranslationsp, wetriedtlsp, novelightp, by `scripts/make_patched.js` from
 `scripts/patches/<id>.js` (the official source, converted once into
@@ -50,14 +52,12 @@ lnreader-plugins checkout, `--commit` its hash), then `build`. When the
 official plugin works in Nekori again, the fixed copy is removed.
 A built plugin that marks chapters with a 🔒 gets the shared "Hide locked
 chapters" block (`scripts/private_common.js`) at its end, so a patch that
-only adds that setting has no edits (kdtnovelsp, dragonholicp,
-indratranslationsp, wetriedtlsp).
+only adds that setting has no edits (dragonholicp, indratranslationsp,
+wetriedtlsp).
 
 ## Shared behaviour
 - **Retry:** every plugin wraps `fetchApi` with up to three attempts on network
-  errors and 5xx (`COMMON_HEAD`), except novelupdatesp: in Nekori a request
-  stopped by Cloudflare has already waited up to 30 s for a hidden check that
-  wants a person, and retrying cannot change that.
+  errors and 5xx (`COMMON_HEAD`).
 - **Icons and the manifest:** Nekori refuses the whole repository when one entry
   lacks a non-blank `iconUrl` (or id, name, site, lang, version, url). Every
   plugin gets an icon drawn by `scripts/make_icons.py` (initials of the site
@@ -85,7 +85,7 @@ indratranslationsp, wetriedtlsp).
   which raise HTTP 429 ("limiting requests"), a Cloudflare check and any other
   HTTP error with the site's name; Nekori would otherwise show "No results
   found". Found 2026-12-03: noicetranslations.com answered HTTP 429 to this
-  connection after a day of testing, and Noice Translations-P 1.1.0 (now Nekori: Noice Translations) showed an
+  connection after a day of testing, and Noice Translations-P 1.1.0 (removed 2026-12-03) showed an
   empty list. A 404 past the last page of a list or of search results is the
   end of the list. Madara's two chapter-list requests: a client error means
   the site lacks that one (logged, the other is tried); a refusal, server error
@@ -226,7 +226,7 @@ chapter list from `chapter/1`'s RSC (`allChapters`). Chapter bodies arrive
 encoded and are decoded in-plugin. HTML routes return 403 to Node's fetch (TLS
 fingerprint) but 200 to curl and the app; the harness only uses the API.
 
-### Madara sites (noicetranslationsp)
+### Madara sites (no plugin now; fixture test/fixtures/madara-template-plugin.js)
 Post-type slug varies (`novel|manga|series|...`): the template probes and
 caches it. Filtered browsing uses the search form
 (`/page/N/?s=&post_type=wp-manga&genre[]=...`). Paid chapters carry
@@ -290,7 +290,7 @@ shows `.locked-chapter-overlay` and is refused with a message.
 WordPress (GeneratePress) on WordPress.com hosting (read 2026-12-02). Every
 client whose User-Agent names a browser gets HTTP 403 with a "Checking your
 browser..." page that needs JavaScript; other clients get the pages. So the
-plugin sends its own User-Agent (`Nekori-NovelScroll/<version> (...; +<repo>)`);
+plugin sends its own User-Agent (`NovelScroll-plugin/<version> (...; +<repo>)`);
 both apps merge plugin headers over their defaults (`{...defaults,
 ...init.headers}` in `@libs/fetch`), and Nekori's `UserAgentInterceptor` keeps
 a non-empty one. Checked in both apps on the emulator. The uploads answer
@@ -353,9 +353,9 @@ novel fails with "parseNovel returned invalid totalPages undefined for a
 paged plugin" and shows "0 chapters". LNReader accepts a missing
 `totalPages` and uses the chapters from `parseNovel`; it calls `parsePage`
 only to reopen a saved novel with no stored chapters, so the plugins keep it.
-Nekori: Royal Road and Nekori: BoonNovel give `totalPages: 1` (page 1 is the whole
+Royal Road (LNReader and Nekori) and BoonNovel (LNReader and Nekori) give `totalPages: 1` (page 1 is the whole
 list). Royal Road's "volume view" setting (marked not recommended) makes
-volume titles the pages: then Nekori: Royal Road gives no `totalPages`, as LNReader
+volume titles the pages: then Royal Road (LNReader and Nekori) gives no `totalPages`, as LNReader
 needs to list the volumes, and Nekori still refuses the novel; leave the
 setting off in Nekori. `test/patched_test.js` applies Nekori's rule.
 
@@ -390,7 +390,7 @@ answered HTTP 429 (Too Many Requests) to this machine for over 45 minutes, so
 its novel, chapter and paid-chapter pages are not read yet. Keep requests few
 and slow when building it.
 
-### novelupdates.com
+### novelupdates.com (plugin removed 2026-12-03)
 Every endpoint (series pages, series-finder, `extnu/<id>/` chapter
 redirects, the chapter-list AJAX) answers scripts with HTTP 403
 `cf-mitigated: challenge` (an interactive Turnstile), so it cannot be run
@@ -426,25 +426,43 @@ Found 2026-12-02:
   "Cloudflare pass no before, no after; signed in no". Nekori's log shows its
   hidden WebView loading the Turnstile. Nekori 0.1.3 is still installed there.
 
-Nekori: Novel Updates is the official plugin (MIT; converted
-with types removed into `scripts/upstream/novelupdates.js`) plus the edits listed
-in `scripts/make_novelupdates.js`. Every request goes through a wrapper. In
-Nekori (where `@nekori/cookie` exists) it reads the names of Nekori's cookies
-for novelupdates.com before each request and again after a failure (values
-are never read out), and a request without an answer becomes a message saying
-whether Nekori held a pass, whether it was gone after (Nekori deletes it when
-Cloudflare challenges a request anyway), whether a sign-in cookie was there,
-and how long the failure took. In LNReader, where Cloudflare hands back its
-page instead, a request without an answer is a connection failure and is
-called that. The Cloudflare page message (LNReader) names the steps; a check
-page on a translator site names that site. To take a newer official version:
-rerun the `upstream` step (needs the `typescript` package and an
-lnreader-plugins checkout), then `build`; an edit that no longer matches is
-named and nothing is written. `test/novelupdates_test.js` runs both plugins
-on the same stand-in pages: identical results when pages load, the new
-messages when they do not.
+- Owner's phone, 2026-12-03, LNReader 2.1.4 with novelupdatesp 1.0.2: after
+  the owner passed Cloudflare's check in LNReader's WebView the browse list
+  loaded, but every novel ended in LNReader's "Unable to load novel" (its
+  release build logs no plugin error). With Nekori already out, the plugin was
+  removed on the owner's instruction. novelupdatesp, its generator
+  `scripts/make_novelupdates.js` and `test/novelupdates_test.js` are in git
+  history (last in commit 4a202df).
+
+### kdtnovels.net (kdtnovelsp)
+Since 2026-12-03 the reader API (`POST api/reader/session/`, then
+`api/reader/chapter/<slug>/`) refuses non-browser clients: from a PC HTTP 403
+`{"code":"reader_ticket_invalid","message":"A supported browser with
+JavaScript is required."}`, in Nekori on a phone a 4xx with "Reload this page
+and try again." (the official plugin shows that for every chapter, in both
+apps). The chapter page `https://kdtnovels.net/<chapter slug>/` still renders
+the text in a real WebView, in `div.text-content` (an `h1` and plain `p`s, no
+hidden copies or invisible marks; checked in Nekori's WebView on the phone over
+DevTools). Its scripts come from kdtnovels.net plus Cloudflare's analytics
+beacon; no ads. A locked chapter's page shows "This chapter is locked" and an
+unlock offer instead of `div.text-content`.
+
+So kdtnovelsp (patch edits) still tries the API, and on a 4xx from the session
+or a 403 / `reader_ticket_invalid` from the chapter request returns, in Nekori,
+a placeholder `div.kdt-reader[data-kdt-page]`; elsewhere it throws a message
+saying why and what to do. `public/static/src/en/kdtnovelsp/reader.js`
+(customJS, made from Fenrir's) loads the page in a sandboxed same-origin frame
+of Nekori's reader, lets in scripts only from kdtnovels.net and
+challenges.cloudflare.com, shows the page to the person after 12 s without
+text, reports a locked page, and puts the cleaned text in place.
+`test/kdt_reader_test.js` holds both to a stand-in site. Seen working in Nekori
+on the phone 2026-12-03 (prologue, 12,990 characters).
 
 ## Removed sites
+- **noicetranslations.com** (2026-12-03, owner's instruction): the site does
+  not load, on the owner's phone with mobile data too. noicetranslationsp is
+  in git history.
+- **novelupdates.com** (2026-12-03, owner's instruction): see its note above.
 - **genesistudio.com, penguin-squad.com** (2026-12-02, on the owner's
   instruction): the official LNReader repository has plugins for them.
 - **wuxiaworld.site** was removed on 2026-12-02 for the same reason and is back
@@ -466,13 +484,12 @@ messages when they do not.
 - `harness.js --nekori` loads a plugin as Nekori would (its `@nekori` modules
   present); `check.sh --live` passes it to plugins that look for them.
 - Run by `check.sh`: `test/fenrir_reader_test.js` (Chromium, local stand-in
-  site), `test/novelupdates_test.js` (offline, against the official plugin),
+  site), `test/kdt_reader_test.js` (Chromium, local stand-in site),
   `test/sites_test.js` (NovelScroll, WeebsRead), `test/templates_test.js` (the
   Madara and LightNovelWP templates), `test/wuxiaworldsite_test.js` (stand-in
   pages, offline), `test/patched_test.js` (the fixed official plugins, and
   Nekori's paged-plugin rule), `scripts/check_manifest.py`,
-  `scripts/make_icons.py --check`, `scripts/make_novelupdates.js build --check`
-  and `scripts/make_patched.js build --check`.
+  `scripts/make_icons.py --check` and `scripts/make_patched.js build --check`.
 - Node is not Nekori. Before a plugin counts as working it is opened in Nekori
   on a phone: browse, open a novel, read a chapter. Nekori's rules that LNReader
   lacks (a paged plugin's `totalPages`, a whole manifest refused for one bad

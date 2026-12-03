@@ -50,9 +50,9 @@ var defaultCover = require('@libs/defaultCover').defaultCover;
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'dobytranslations';
-    this.name = 'Nekori: Doby Translations';
+    this.name = 'Doby Translations (LNReader and Nekori)';
     this.site = 'https://dobytranslations.com/';
-    this.version = '1.1.2';
+    this.version = '1.1.3';
     this.icon = 'src/en/dobytranslations/icon.png';
     this.filters = {
       "genre[]": {

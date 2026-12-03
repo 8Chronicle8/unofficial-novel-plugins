@@ -97,9 +97,9 @@ async function novelEntries() {
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'weebsread';
-    this.name = 'Nekori: WeebsRead';
+    this.name = 'WeebsRead (LNReader and Nekori)';
     this.site = SITE;
-    this.version = '1.0.1';
+    this.version = '1.0.2';
     this.icon = 'src/en/weebsread/icon.png';
     // The blog's own labels for novels (read from its feed on 2026-12-02).
     this.filters = {

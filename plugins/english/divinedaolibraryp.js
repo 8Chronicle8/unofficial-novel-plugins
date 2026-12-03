@@ -1,4 +1,4 @@
-// Nekori: Divine Dao Library 1.0.1: the official LNReader template "fictioneer template"
+// Divine Dao Library (LNReader and Nekori) 1.0.2: the official LNReader template "fictioneer template"
 // (plugins/multisrc/fictioneer/template.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - made for https://www.divinedaolibrary.com/ with the settings {"browsePage":"stories"}
 // Made by scripts/make_patched.js from scripts/patches/divinedaolibraryp.js; edit those, not this file.
@@ -53,11 +53,11 @@ class FictioneerPlugin {
                 (query ? '?' + query : ''));
         };
         this.id = 'divinedaolibraryp';
-        this.name = 'Nekori: Divine Dao Library';
+        this.name = 'Divine Dao Library (LNReader and Nekori)';
         this.icon = 'src/en/divinedaolibraryp/icon.png';
         this.site = metadata.sourceSite;
         const versionIncrements = ((_a = metadata.options) === null || _a === void 0 ? void 0 : _a.versionIncrements) || 0;
-        this.version = '1.0.1';
+        this.version = '1.0.2';
         this.options = metadata.options;
         this.selectors = { ...defaultSelectors, ...(_b = metadata.options) === null || _b === void 0 ? void 0 : _b.selectors };
     }
@@ -214,5 +214,5 @@ class FictioneerPlugin {
     }
 }
 exports.FictioneerPlugin = FictioneerPlugin;
-const plugin = new FictioneerPlugin({"id":"divinedaolibraryp","sourceSite":"https://www.divinedaolibrary.com/","sourceName":"Nekori: Divine Dao Library","options":{"browsePage":"stories"}});
+const plugin = new FictioneerPlugin({"id":"divinedaolibraryp","sourceSite":"https://www.divinedaolibrary.com/","sourceName":"Divine Dao Library (LNReader and Nekori)","options":{"browsePage":"stories"}});
 exports.default = plugin;

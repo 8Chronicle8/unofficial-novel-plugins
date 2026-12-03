@@ -51,9 +51,9 @@ var NOVELS = [
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'thesuniscold';
-    this.name = 'Nekori: The Sun Is Cold';
+    this.name = 'The Sun Is Cold (LNReader and Nekori)';
     this.site = 'https://thesuniscold.translatednovels.com/';
-    this.version = '1.1.2';
+    this.version = '1.1.3';
     this.icon = 'src/en/thesuniscold/icon.png';
     // Four novels with no genre or status data on the site: sorting is all
     // there is to offer.

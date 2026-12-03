@@ -88,9 +88,9 @@ var GENRES = [['action', 'Action'], ['adult', 'Adult'], ['adventure', 'Adventure
 var Plugin = /** @class */ (function () {
   function Plugin() {
     this.id = 'curspe';
-    this.name = 'Nekori: Curspe';
+    this.name = 'Curspe (LNReader and Nekori)';
     this.site = SITE;
-    this.version = '1.1.1';
+    this.version = '1.1.2';
     this.icon = 'src/en/curspe/icon.png';
     // Every option below is one the site's own browse page offers (read from
     // /novels/ on 2026-12-02); several genres must ALL match.

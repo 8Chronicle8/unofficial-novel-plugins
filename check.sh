@@ -57,10 +57,9 @@ else
   skp "icons drawn: no font at $ICON_FONT (set ICON_FONT)"
 fi
 step "fenrir reader (browser)" sh -c "cd test && node fenrir_reader_test.js ../plugins/english/fenrirealm.js ../public/static/src/en/fenrirealm/reader.js"
-step "novelupdates fork = upstream + edits" node scripts/make_novelupdates.js build --check
-step "novelupdates offline" sh -c "cd test && node novelupdates_test.js ../plugins/english/novelupdatesp.js ../scripts/upstream/novelupdates.js"
+step "kdt reader (browser)" sh -c "cd test && node kdt_reader_test.js ../plugins/english/kdtnovelsp.js ../public/static/src/en/kdtnovelsp/reader.js"
 step "novelscroll + weebsread offline" sh -c "cd test && node sites_test.js ../plugins/english/novelscroll.js ../plugins/english/weebsread.js"
-step "templates offline" sh -c "cd test && node templates_test.js ../plugins/english/noicetranslationsp.js ../plugins/english/dobytranslations.js"
+step "templates offline" sh -c "cd test && node templates_test.js fixtures/madara-template-plugin.js ../plugins/english/dobytranslations.js"
 step "patched plugins built from their patches" node scripts/make_patched.js build --check
 step "patched plugins offline" sh -c "cd test && node patched_test.js ../plugins/english/nightjarreadsp.js ../plugins/english/bloodcoretlp.js ../plugins/english/royalroadp.js ../plugins/english/boonnovelp.js ../plugins/english/kdtnovelsp.js ../plugins/english/dragonholicp.js ../plugins/english/novelightp.js"
 step "wuxiaworldsite offline" sh -c "cd test && node wuxiaworldsite_test.js ../plugins/english/wuxiaworldsite.js"

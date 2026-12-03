@@ -1,230 +1,213 @@
 [
   {
     "id": "thesuniscold",
-    "name": "Nekori: The Sun Is Cold",
+    "name": "The Sun Is Cold (LNReader and Nekori)",
     "site": "https://thesuniscold.translatednovels.com/",
     "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/thesuniscold.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/thesuniscold/icon.png"
+    "version": "1.1.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/thesuniscold.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/thesuniscold/icon.png"
   },
   {
     "id": "dobytranslations",
-    "name": "Nekori: Doby Translations",
+    "name": "Doby Translations (LNReader and Nekori)",
     "site": "https://dobytranslations.com/",
     "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/dobytranslations.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/dobytranslations/icon.png"
+    "version": "1.1.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/dobytranslations.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/dobytranslations/icon.png"
   },
   {
     "id": "botitranslation",
-    "name": "Nekori: Boti Translation",
+    "name": "Boti Translation (LNReader and Nekori)",
     "site": "https://www.botitranslation.com/",
     "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/botitranslation.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/botitranslation/icon.png"
-  },
-  {
-    "id": "noicetranslationsp",
-    "name": "Nekori: Noice Translations",
-    "site": "https://noicetranslations.com/",
-    "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/noicetranslationsp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/noicetranslationsp/icon.png"
+    "version": "1.1.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/botitranslation.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/botitranslation/icon.png"
   },
   {
     "id": "primodialtranslation",
-    "name": "Nekori: Primodial Translation",
+    "name": "Primodial Translation (LNReader and Nekori)",
     "site": "https://primodialtranslation.com/",
     "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/primodialtranslation.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/primodialtranslation/icon.png"
+    "version": "1.1.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/primodialtranslation.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/primodialtranslation/icon.png"
   },
   {
     "id": "taptotale",
-    "name": "Nekori: TapToTale",
+    "name": "TapToTale (LNReader and Nekori)",
     "site": "https://taptotale.com/",
     "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/taptotale.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/taptotale/icon.png"
+    "version": "1.1.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/taptotale.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/taptotale/icon.png"
   },
   {
     "id": "novellunar",
-    "name": "Nekori: Novellunar",
+    "name": "Novellunar (LNReader and Nekori)",
     "site": "https://novellunar.com/",
     "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/novellunar.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/novellunar/icon.png"
+    "version": "1.1.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/novellunar.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/novellunar/icon.png"
   },
   {
     "id": "noveldexp",
-    "name": "Nekori: NovelDex",
+    "name": "NovelDex (LNReader and Nekori)",
     "site": "https://noveldex.io/",
     "lang": "English",
-    "version": "1.1.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/noveldexp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/noveldexp/icon.png"
+    "version": "1.1.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/noveldexp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/noveldexp/icon.png"
   },
   {
     "id": "brightnovels",
-    "name": "Nekori: Bright Novels",
+    "name": "Bright Novels (LNReader and Nekori)",
     "site": "https://brightnovels.com/",
     "lang": "English",
-    "version": "1.1.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/brightnovels.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/brightnovels/icon.png"
+    "version": "1.1.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/brightnovels.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/brightnovels/icon.png"
   },
   {
     "id": "fenrirealm",
-    "name": "Nekori: Fenrir Realm",
+    "name": "Fenrir Realm (Nekori)",
     "site": "https://fenrirealm.com/",
     "lang": "English",
-    "version": "1.2.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/fenrirealm.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/fenrirealm/icon.png",
-    "customJS": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/fenrirealm/reader.js",
-    "customCSS": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/fenrirealm/reader.css"
+    "version": "1.2.3",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/fenrirealm.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/fenrirealm/icon.png",
+    "customJS": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/fenrirealm/reader.js",
+    "customCSS": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/fenrirealm/reader.css"
   },
   {
     "id": "curspe",
-    "name": "Nekori: Curspe",
+    "name": "Curspe (LNReader and Nekori)",
     "site": "https://curspe.com/",
     "lang": "English",
-    "version": "1.1.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/curspe.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/curspe/icon.png"
+    "version": "1.1.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/curspe.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/curspe/icon.png"
   },
   {
     "id": "novelscroll",
-    "name": "Nekori: NovelScroll",
+    "name": "NovelScroll (LNReader and Nekori)",
     "site": "https://novelscroll.com/",
     "lang": "English",
-    "version": "1.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/novelscroll.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/novelscroll/icon.png"
+    "version": "1.0.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/novelscroll.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/novelscroll/icon.png"
   },
   {
     "id": "weebsread",
-    "name": "Nekori: WeebsRead",
+    "name": "WeebsRead (LNReader and Nekori)",
     "site": "https://www.weebsread.com/",
     "lang": "English",
-    "version": "1.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/weebsread.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/weebsread/icon.png"
-  },
-  {
-    "id": "novelupdatesp",
-    "name": "Nekori: Novel Updates",
-    "site": "https://www.novelupdates.com/",
-    "lang": "English",
     "version": "1.0.2",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/novelupdatesp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/novelupdatesp/icon.png",
-    "customCSS": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/novelupdatesp/reader.css"
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/weebsread.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/weebsread/icon.png"
   },
   {
     "id": "wuxiaworldsite",
-    "name": "Nekori: WuxiaWorld.Site",
+    "name": "WuxiaWorld.Site (LNReader and Nekori)",
     "site": "https://wuxiaworld.site/",
     "lang": "English",
-    "version": "2.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/wuxiaworldsite.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/wuxiaworldsite/icon.png"
+    "version": "2.0.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/wuxiaworldsite.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/wuxiaworldsite/icon.png"
   },
   {
     "id": "nightjarreadsp",
-    "name": "Nekori: Nightjar Reads",
+    "name": "Nightjar Reads (LNReader and Nekori)",
     "site": "https://nightjarreads.com/",
     "lang": "English",
-    "version": "1.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/nightjarreadsp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/nightjarreadsp/icon.png"
+    "version": "1.0.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/nightjarreadsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/nightjarreadsp/icon.png"
   },
   {
     "id": "bloodcoretlp",
-    "name": "Nekori: BloodcoreTL",
+    "name": "BloodcoreTL (LNReader and Nekori)",
     "site": "https://bloodcoretl.com/",
     "lang": "English",
-    "version": "1.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/bloodcoretlp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/bloodcoretlp/icon.png"
+    "version": "1.0.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/bloodcoretlp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/bloodcoretlp/icon.png"
   },
   {
     "id": "divinedaolibraryp",
-    "name": "Nekori: Divine Dao Library",
+    "name": "Divine Dao Library (LNReader and Nekori)",
     "site": "https://www.divinedaolibrary.com/",
     "lang": "English",
-    "version": "1.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/divinedaolibraryp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/divinedaolibraryp/icon.png"
+    "version": "1.0.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/divinedaolibraryp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/divinedaolibraryp/icon.png"
   },
   {
     "id": "royalroadp",
-    "name": "Nekori: Royal Road",
+    "name": "Royal Road (LNReader and Nekori)",
     "site": "https://www.royalroad.com/",
     "lang": "English",
-    "version": "1.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/royalroadp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/royalroadp/icon.png"
+    "version": "1.0.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/royalroadp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/royalroadp/icon.png"
   },
   {
     "id": "boonnovelp",
-    "name": "Nekori: BoonNovel",
+    "name": "BoonNovel (LNReader and Nekori)",
     "site": "https://reader.boondollars.com/",
     "lang": "English",
-    "version": "1.0.1",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/boonnovelp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/boonnovelp/icon.png"
+    "version": "1.0.2",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/boonnovelp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/boonnovelp/icon.png"
   },
   {
     "id": "kdtnovelsp",
-    "name": "Nekori: KDT Novels",
+    "name": "KDT Novels (Nekori)",
     "site": "https://kdtnovels.net/",
     "lang": "English",
-    "version": "1.0.0",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/kdtnovelsp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/kdtnovelsp/icon.png"
+    "version": "1.1.1",
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/kdtnovelsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/kdtnovelsp/icon.png",
+    "customJS": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/kdtnovelsp/reader.js",
+    "customCSS": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/kdtnovelsp/reader.css"
   },
   {
     "id": "dragonholicp",
-    "name": "Nekori: Dragonholic",
+    "name": "Dragonholic (LNReader and Nekori)",
     "site": "https://dragonholictranslations.com/",
     "lang": "English",
     "version": "1.0.0",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/dragonholicp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/dragonholicp/icon.png"
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/dragonholicp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/dragonholicp/icon.png"
   },
   {
     "id": "indratranslationsp",
-    "name": "Nekori: Indra Translations",
+    "name": "Indra Translations (LNReader and Nekori)",
     "site": "https://indratranslations.com/",
     "lang": "English",
     "version": "1.0.0",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/indratranslationsp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/indratranslationsp/icon.png"
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/indratranslationsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/indratranslationsp/icon.png"
   },
   {
     "id": "wetriedtlsp",
-    "name": "Nekori: We Tried TLS",
+    "name": "We Tried TLS (LNReader and Nekori)",
     "site": "https://wetriedtls.com/",
     "lang": "English",
     "version": "1.0.0",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/wetriedtlsp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/wetriedtlsp/icon.png"
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/wetriedtlsp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/wetriedtlsp/icon.png"
   },
   {
     "id": "novelightp",
-    "name": "Nekori: Novelight",
+    "name": "Novelight (LNReader and Nekori)",
     "site": "https://novelight.net/",
     "lang": "English",
     "version": "1.0.0",
-    "url": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/plugins/english/novelightp.js",
-    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/reader-repos/main/public/static/src/en/novelightp/icon.png"
+    "url": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/plugins/english/novelightp.js",
+    "iconUrl": "https://raw.githubusercontent.com/8Chronicle8/unofficial-novel-plugins/main/public/static/src/en/novelightp/icon.png"
   }
 ]

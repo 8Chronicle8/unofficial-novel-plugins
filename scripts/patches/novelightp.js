@@ -1,4 +1,4 @@
-// Nekori: Novelight: the official plugin gives each novel's chapters in pages
+// Novelight (LNReader and Nekori): the official plugin gives each novel's chapters in pages
 // of about 50 (8 to 33 pages in the popular novels, 2026-12-03), so a reader
 // pages through them one at a time, and it downloads the novel page again for
 // every page. This one fetches every page while the novel opens, four at a
@@ -7,7 +7,7 @@
 // hidden with the repository's setting (read when the list is made).
 module.exports = {
   id: 'novelightp',
-  name: 'Nekori: Novelight',
+  name: 'Novelight (LNReader and Nekori)',
   version: '1.0.0',
   lang: 'English',
   official: 'plugins/english/novelight.ts',

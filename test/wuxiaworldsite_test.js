@@ -1,4 +1,4 @@
-// Nekori: WuxiaWorld.Site on stand-in pages, offline.
+// WuxiaWorld.Site (LNReader and Nekori) on stand-in pages, offline.
 //
 //   node wuxiaworldsite_test.js <wuxiaworldsite.js>
 //

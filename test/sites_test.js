@@ -1,4 +1,4 @@
-// Nekori: NovelScroll and Nekori: WeebsRead on stand-in pages, offline.
+// NovelScroll (LNReader and Nekori) and WeebsRead (LNReader and Nekori) on stand-in pages, offline.
 //
 //   node sites_test.js <novelscroll.js> <weebsread.js>
 //
@@ -227,8 +227,8 @@ async function main() {
     assert(t.requests.length >= 4, 'requests: ' + t.requests.length);
     for (const r of t.requests) {
       const ua = r.headers['User-Agent'];
-      assert.strictEqual(ua, 'Nekori-NovelScroll/' + t.plugin.version +
-        ' (novel plugin for Nekori; +https://github.com/8Chronicle8/reader-repos)', r.url);
+      assert.strictEqual(ua, 'NovelScroll-plugin/' + t.plugin.version +
+        ' (unofficial novel plugin for LNReader and Nekori; +https://github.com/8Chronicle8/unofficial-novel-plugins)', r.url);
       assert(!/Mozilla|Chrome|Safari/.test(ua), 'browser-like user agent for ' + r.url);
     }
   });

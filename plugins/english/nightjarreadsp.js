@@ -1,4 +1,4 @@
-// Nekori: Nightjar Reads 1.0.1: the official LNReader plugin "Nightjar Reads" 1.0.0
+// Nightjar Reads (LNReader and Nekori) 1.0.2: the official LNReader plugin "Nightjar Reads" 1.0.0
 // (plugins/english/nightjarreads.ts at commit d4c7d51d1bd7a03cafb10bf90bfa6265789f6bb3) with these changes:
 //   - the chapter body is read as the list of blocks the site sends
 //   - each paragraph block becomes a paragraph, its lines split by line breaks; a block of another kind is kept if it has lines, and logged
@@ -384,10 +384,10 @@ function parseSearchResults(flight, query) {
 class NightjarReads {
     constructor() {
         this.id = 'nightjarreadsp';
-        this.name = 'Nekori: Nightjar Reads';
+        this.name = 'Nightjar Reads (LNReader and Nekori)';
         this.icon = 'src/en/nightjarreadsp/icon.png';
         this.site = "https://nightjarreads.com";
-        this.version = '1.0.1';
+        this.version = '1.0.2';
         this.resolveUrl = (path) => this.site + path;
     }
     async popularNovels(pageNo) {
